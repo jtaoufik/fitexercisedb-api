@@ -18,7 +18,12 @@ const fail = (message: string, extra?: unknown): ToolResult => ({
 });
 
 /** Call the real API. Turns problem+json errors into a message an assistant can act on. */
-async function call(path: string, params: Record<string, string | number | undefined>): Promise<ToolResult> {
+async function call(
+  path: string,
+  params: Record<string, string | number | undefined>,
+  /** Plan named in a 403 plan-required message. Pro for generate and progressions. */
+  plan: { name: string; price: string } = { name: "Pro", price: "$29/month" },
+): Promise<ToolResult> {
   const key = process.env.FITEXERCISEDB_API_KEY;
   if (!key) {
     return fail(
@@ -47,11 +52,17 @@ async function call(path: string, params: Record<string, string | number | undef
   const type: string = body?.type ?? "";
   if (res.status === 403 && type.endsWith("/plan-required")) {
     return fail(
-      `This needs the Scale plan ($99/month). ${detail ?? ""} Upgrade at https://fitexercisedb.com/en/pricing`.trim(),
+      `This needs the ${plan.name} plan (${plan.price}) or higher. ${detail ?? ""} Upgrade at https://fitexercisedb.com/en/pricing`.trim(),
       { status: 403, code: "plan-required" },
     );
   }
   if (res.status === 401) return fail("The API key is missing or invalid (401). Check FITEXERCISEDB_API_KEY.", { status: 401 });
+  if (res.status === 429 && type.endsWith("/quota-exceeded")) {
+    return fail(
+      `Daily request limit reached (429). It resets at 00:00 UTC${res.headers.get("retry-after") ? ` (in ${res.headers.get("retry-after")} seconds)` : ""}. Do not retry before then.`,
+      { status: 429, code: "quota-exceeded" },
+    );
+  }
   if (res.status === 429) {
     const retry = res.headers.get("retry-after");
     return fail(`Rate limit reached (429). ${retry ? `Retry after ${retry} seconds.` : "The daily limit resets at 00:00 UTC."}`, {
@@ -62,13 +73,13 @@ async function call(path: string, params: Record<string, string | number | undef
   return fail(`${res.status} ${title}${detail ? `: ${detail}` : ""}`, { status: res.status });
 }
 
-const server = new McpServer({ name: "fitexercisedb", version: "0.1.0" });
+const server = new McpServer({ name: "fitexercisedb", version: "0.2.0" });
 
 server.registerTool(
   "search_exercises",
   {
     title: "Search exercises",
-    description: "Full-text search across exercise name, target muscle and equipment. Returns a paginated list.",
+    description: "Full-text search across exercise name, target muscle and equipment. Returns a paginated list. Available on every plan.",
     inputSchema: {
       q: z.string().min(1).describe("Search text, for example 'squat' or 'dumbbell shoulder'."),
       lang,
@@ -138,6 +149,41 @@ server.registerTool(
     },
   },
   async ({ id, bodyweightKg, minutes }) => call(`/v1/exercises/${id}/calories`, { bodyweightKg, minutes }),
+);
+
+server.registerTool(
+  "generate_workout",
+  {
+    title: "Generate a workout",
+    description:
+      "Pro and Scale plans. Builds a complete workout (warm-up, main sets, cool-down) from a goal, session length, level, equipment and joints to spare. Same seed and inputs give the same workout. Rule-based guidance, not medical advice. Other plans get a plan-required error.",
+    inputSchema: {
+      goal: z.enum(["strength", "hypertrophy", "endurance", "fatloss", "mobility"]).optional().describe("Default hypertrophy."),
+      minutes: z.number().int().min(10).max(120).optional().describe("Session length, 10 to 120. Default 45."),
+      level: z.enum(["beginner", "intermediate", "advanced"]).optional().describe("Default intermediate."),
+      equipment: z.string().optional().describe("Comma-separated equipment the user has, for example 'dumbbell,band'. Body weight is always allowed."),
+      focus: z.enum(["full", "upper", "lower", "push", "pull", "core"]).optional().describe("Default full."),
+      avoid: z.string().optional().describe("Comma-separated, from: knee, shoulder, lowerBack, jumping, floor."),
+      seed: z.number().int().optional().describe("Repeat a workout: same seed and inputs, same result."),
+      lang,
+    },
+  },
+  async ({ goal, minutes, level, equipment, focus, avoid, seed, lang }) =>
+    call("/v1/workouts/generate", { goal, minutes, level, equipment, focus, avoid, seed, lang }),
+);
+
+server.registerTool(
+  "progressions",
+  {
+    title: "Easier and harder variations",
+    description:
+      "Pro and Scale plans. Up to 3 easier and 3 harder variations of the same movement for an exercise id. Other plans get a plan-required error.",
+    inputSchema: {
+      id: z.string().regex(/^\d{4}$/, "Four digits, for example 0001").describe("Exercise id, four digits."),
+      lang,
+    },
+  },
+  async ({ id, lang }) => call(`/v1/exercises/${id}/progressions`, { lang }),
 );
 
 await server.connect(new StdioServerTransport());

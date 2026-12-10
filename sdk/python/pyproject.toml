@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fitexercisedb"
+version = "0.1.0"
+description = "Python client for the FitExerciseDB exercise data API: typed, httpx based, typed errors, retry on burst rate limits."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [{ name = "FitExerciseDB", email = "support@fitexercisedb.com" }]
+keywords = ["exercise", "fitness", "workout", "api", "fitexercisedb"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Typing :: Typed",
+]
+dependencies = ["httpx>=0.25,<1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://fitexercisedb.com"
+Repository = "https://github.com/jtaoufik/fitexercisedb-api"
+
+[tool.hatch.build.targets.wheel]
+packages = ["fitexercisedb"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -4,3 +4,11 @@ dist/
 .env.*
 *.tgz
 __pycache__/
+
+.venv/
+*.egg-info/
+.pytest_cache/
+.expo/
+.next/
+build/
+*.whl

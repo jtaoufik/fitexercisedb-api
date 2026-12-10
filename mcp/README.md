@@ -1,8 +1,8 @@
 # fitexercisedb-mcp
 
-A [Model Context Protocol](https://modelcontextprotocol.io) server (stdio) for the [FitExerciseDB](https://fitexercisedb.com) exercise data API. It lets Claude Desktop, Cursor and other MCP clients search exercises, read one exercise, list by filter, list taxonomies and estimate calories.
+A [Model Context Protocol](https://modelcontextprotocol.io) server (stdio) for the [FitExerciseDB](https://fitexercisedb.com) exercise data API. It lets Claude Desktop, Cursor and other MCP clients search exercises, read one exercise, list by filter, list taxonomies, estimate calories, generate a workout and find easier or harder variations.
 
-You need an API key. A free key (10 requests per day, no card) is at https://fitexercisedb.com/en/login. Every tool call is one API request and counts against your daily limit.
+You need an API key. A free key (100 requests per day, no card) is at https://fitexercisedb.com/en/login. Every tool call is one API request and counts against your daily limit.
 
 ## Tools
 
@@ -13,9 +13,13 @@ You need an API key. A free key (10 requests per day, no card) is at https://fit
 | `list_exercises` | List with `bodyPart`, `target`, `equipment`, `lang`, `page`, `pageSize` | `GET /v1/exercises` |
 | `list_taxonomy` | Valid filter values: `bodyparts`, `equipment` or `targets` | `GET /v1/bodyparts` etc. |
 | `calories` | kcal for an exercise, bodyweight and minutes | `GET /v1/exercises/{id}/calories` |
+| `generate_workout` | Warm-up, main sets and cool-down from `goal`, `minutes`, `level`, `equipment`, `focus`, `avoid`, `seed`. Pro and Scale | `GET /v1/workouts/generate` |
+| `progressions` | Up to 3 easier and 3 harder variations of an exercise. Pro and Scale | `GET /v1/exercises/{id}/progressions` |
+
+Daily limits: Free 100, Starter 500, Pro 2,000, Scale unlimited.
 
 Languages: `en`, `fr`, `es`, `pt`, `zh`, `ja`. Filter values are English.
-Results are the API's JSON. Errors come back as a tool error with a plain message: a missing key, a 401, a 429 (with the retry time) and a 403 `plan-required` (which names the Scale plan and the upgrade link).
+Results are the API's JSON. Errors come back as a tool error with a plain message: a missing key, a 401, a 429 burst limit (with the retry time), a 429 `quota-exceeded` (daily limit, resets at 00:00 UTC) and a 403 `plan-required` (which names the Pro plan and the upgrade link: `generate_workout` and `progressions` need Pro or Scale).
 
 ## Claude Desktop
 

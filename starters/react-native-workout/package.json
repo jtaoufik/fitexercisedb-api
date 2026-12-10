@@ -1,0 +1,22 @@
+{
+  "name": "fitexercisedb-react-native-workout",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.ts",
+  "description": "Starter: Expo app that browses exercises and runs a timed workout through a small proxy that holds the API key.",
+  "scripts": {
+    "start": "expo start",
+    "proxy": "node proxy/server.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "expo": "~58.1.2",
+    "expo-status-bar": "~58.0.6",
+    "react": "19.3.0",
+    "react-native": "0.88.2"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "typescript": "~6.0.3"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "fitexercisedb",
+  "version": "0.1.0",
+  "description": "TypeScript client for the FitExerciseDB exercise data API. Fetch based, zero runtime dependencies, typed errors, retry on burst rate limits.",
+  "keywords": ["exercise", "fitness", "workout", "api", "fitexercisedb", "sdk"],
+  "homepage": "https://fitexercisedb.com",
+  "repository": { "type": "git", "url": "git+https://github.com/jtaoufik/fitexercisedb-api.git", "directory": "sdk/js" },
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+  },
+  "files": ["dist", "README.md"],
+  "sideEffects": false,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

@@ -1,7 +1,7 @@
 {
   "name": "fitexercisedb-mcp",
-  "version": "0.1.0",
-  "description": "MCP server (stdio) for the FitExerciseDB exercise data API: search, look up and list exercises, taxonomies and calorie estimates.",
+  "version": "0.2.0",
+  "description": "MCP server (stdio) for the FitExerciseDB exercise data API: search, look up and list exercises, taxonomies, calorie estimates, generated workouts and progressions.",
   "keywords": ["mcp", "model-context-protocol", "exercise", "fitness", "workout", "api", "fitexercisedb"],
   "homepage": "https://fitexercisedb.com",
   "repository": { "type": "git", "url": "git+https://github.com/jtaoufik/fitexercisedb-api.git", "directory": "mcp" },

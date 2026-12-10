@@ -5,7 +5,7 @@
     "termsOfService": "https://fitexercisedb.com/en/legal/terms",
     "version": "1.0.0",
     "summary": "Best-value exercise database REST API: 1,324 exercises, 6 languages, MET-based calorie estimation, curated workouts and multi-week programs.",
-    "description": "Paid REST API serving structured exercise metadata for fitness app developers. Bearer-token auth, USD pricing, free tier with 10 req/day and no card. Data-use terms: responses may be cached for up to 24 hours to speed up your app; storing them permanently, bundling them for offline use, redistributing them or keeping them after your plan ends is not allowed (https://fitexercisedb.com/en/legal/terms#api-data). See https://fitexercisedb.com/llms.txt for the LLM-oriented summary and https://fitexercisedb.com/llms-full.txt for the long-form reference.",
+    "description": "Paid REST API serving structured exercise metadata for fitness app developers. Bearer-token auth, USD pricing, free tier with 100 req/day and no card. Data-use terms: responses may be cached for up to 24 hours to speed up your app; storing them permanently, bundling them for offline use, redistributing them or keeping them after your plan ends is not allowed (https://fitexercisedb.com/en/legal/terms#api-data). See https://fitexercisedb.com/llms.txt for the LLM-oriented summary and https://fitexercisedb.com/llms-full.txt for the long-form reference.",
     "contact": {
       "name": "FitExerciseDB",
       "url": "https://fitexercisedb.com"
@@ -402,10 +402,10 @@
     "/v1/workouts/generate": {
       "get": {
         "tags": [
-          "Scale plan"
+          "Pro plan"
         ],
         "summary": "Generate a complete workout: warm-up, main sets, cool-down",
-        "description": "Scale plan ($99/month) only. Other plans get 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
+        "description": "Pro plan ($29/month) and Scale ($99/month). Other plans get 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
         "parameters": [
           {
             "name": "goal",
@@ -516,7 +516,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "description": "Scale plan required",
+            "description": "Pro plan required",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -544,10 +544,10 @@
     "/v1/exercises/{id}/progressions": {
       "get": {
         "tags": [
-          "Scale plan"
+          "Pro plan"
         ],
         "summary": "Up to 3 easier and 3 harder variations of the same movement",
-        "description": "Scale plan ($99/month) only. Other plans get 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
+        "description": "Pro plan ($29/month) and Scale ($99/month). Other plans get 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ExerciseId"
@@ -578,7 +578,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "description": "Scale plan required",
+            "description": "Pro plan required",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -606,10 +606,10 @@
     "/v1/exercises/{id}/joint-tags": {
       "get": {
         "tags": [
-          "Scale plan"
+          "Pro plan"
         ],
         "summary": "Joint-load tags: impact, knee, shoulder and lower-back load, floor work, apartment-friendly",
-        "description": "Scale plan ($99/month) only. Other plans get 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
+        "description": "Pro plan ($29/month) and Scale ($99/month). Other plans get 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ExerciseId"
@@ -637,7 +637,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "description": "Scale plan required",
+            "description": "Pro plan required",
             "content": {
               "application/problem+json": {
                 "schema": {

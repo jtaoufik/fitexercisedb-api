@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "Workout starter",
+    "slug": "fitexercisedb-workout-starter",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": { "supportsTablet": false, "bundleIdentifier": "com.example.workoutstarter" },
+    "android": { "package": "com.example.workoutstarter" }
+  }
+}

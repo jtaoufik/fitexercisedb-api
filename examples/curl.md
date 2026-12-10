@@ -50,12 +50,17 @@ The exercise GIF (corner mark unless you are on Scale), saved to a file:
 curl -H "$H" -o 0001.gif $API/v1/exercises/0001/gif
 ```
 
-Scale plan only. Other plans get `403 plan-required`:
+Pro and Scale plans. Other plans get `403 plan-required`:
 
 ```bash
 curl -H "$H" "$API/v1/workouts/generate?goal=hypertrophy&minutes=45&level=intermediate&focus=full&avoid=knee"
 curl -H "$H" $API/v1/exercises/0001/progressions
 curl -H "$H" $API/v1/exercises/0001/joint-tags
+```
+
+Scale plan only (body map, spoken cues):
+
+```bash
 curl -H "$H" -o 0001-bodymap.svg $API/v1/exercises/0001/bodymap.svg
 curl -H "$H" $API/v1/exercises/0001/cues
 ```
