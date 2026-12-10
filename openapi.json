@@ -271,7 +271,7 @@
         "tags": [
           "Exercises"
         ],
-        "summary": "Animated GIF of the exercise. Free tier: small fitexercisedb.com marks in the top-left and bottom-right corners. Paid tiers: clean file. Cache up to 24 h; do not store.",
+        "summary": "Animated GIF of the exercise. Free, Starter and Pro: small fitexercisedb.com marks in the top-left and bottom-right corners. Scale: clean file. Cache up to 24 h; do not store.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ExerciseId"
@@ -2193,8 +2193,7 @@
         "required": [
           "page",
           "pageSize",
-          "total",
-          "totalPages"
+          "total"
         ],
         "properties": {
           "page": {
@@ -2208,10 +2207,6 @@
           "total": {
             "type": "integer",
             "example": 1324
-          },
-          "totalPages": {
-            "type": "integer",
-            "example": 27
           }
         }
       },
