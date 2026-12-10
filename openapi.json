@@ -1,0 +1,2616 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "FitExerciseDB API",
+    "termsOfService": "https://fitexercisedb.com/en/legal/terms",
+    "version": "1.0.0",
+    "summary": "Best-value exercise database REST API: 1,324 exercises, 6 languages, MET-based calorie estimation, curated workouts and multi-week programs.",
+    "description": "Paid REST API serving structured exercise metadata for fitness app developers. Bearer-token auth, USD pricing, free tier with 10 req/day and no card. Data-use terms: responses may be cached for up to 24 hours to speed up your app; storing them permanently, bundling them for offline use, redistributing them or keeping them after your plan ends is not allowed (https://fitexercisedb.com/en/legal/terms#api-data). See https://fitexercisedb.com/llms.txt for the LLM-oriented summary and https://fitexercisedb.com/llms-full.txt for the long-form reference.",
+    "contact": {
+      "name": "FitExerciseDB",
+      "url": "https://fitexercisedb.com"
+    },
+    "license": {
+      "name": "Proprietary — see Terms of Service",
+      "url": "https://fitexercisedb.com/en/legal/terms"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.fitexercisedb.com",
+      "description": "Production"
+    }
+  ],
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Exercises",
+      "description": "1,324 exercises with structured metadata"
+    },
+    {
+      "name": "Workouts",
+      "description": "16 curated workouts"
+    },
+    {
+      "name": "Programs",
+      "description": "6 multi-week training programs"
+    },
+    {
+      "name": "Taxonomies",
+      "description": "Body parts, equipment, target muscles"
+    },
+    {
+      "name": "Account",
+      "description": "API key info, quota, tier"
+    },
+    {
+      "name": "Health",
+      "description": "Liveness probe (no auth)"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "Liveness probe",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "example": "ok"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/exercises": {
+      "get": {
+        "tags": [
+          "Exercises"
+        ],
+        "summary": "List exercises (paginated, filterable)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "name": "bodyPart",
+            "in": "query",
+            "description": "Filter by body part (e.g. Chest, Back, Waist)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "target",
+            "in": "query",
+            "description": "Filter by target muscle (e.g. Pectorals, Quads)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "equipment",
+            "in": "query",
+            "description": "Filter by equipment (e.g. Body Weight, Dumbbell)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Lang"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of exercises",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ExerciseListResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/exercises/{id}": {
+      "get": {
+        "tags": [
+          "Exercises"
+        ],
+        "summary": "Get a single exercise by ID, with alternatives, optional personal calories and HATEOAS links",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ExerciseId"
+          },
+          {
+            "$ref": "#/components/parameters/Lang"
+          },
+          {
+            "name": "bodyweightKg",
+            "in": "query",
+            "required": false,
+            "description": "30 to 250. Adds caloriesForBodyweight (kcal per minute and per hour for that person).",
+            "schema": {
+              "type": "number",
+              "minimum": 30,
+              "maximum": 250
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exercise with _links",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ExerciseWithLinks"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/exercises/search": {
+      "get": {
+        "tags": [
+          "Exercises"
+        ],
+        "summary": "Full-text search across name, target, equipment",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "Search term",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "$ref": "#/components/parameters/Lang"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ranked search results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ExerciseListResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/exercises/{id}/gif": {
+      "get": {
+        "tags": [
+          "Exercises"
+        ],
+        "summary": "Animated GIF of the exercise. Free tier: small fitexercisedb.com marks in the top-left and bottom-right corners. Paid tiers: clean file. Cache up to 24 h; do not store.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ExerciseId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The GIF. Header X-Watermark is `corner` (Free, Starter, Pro) or `none` (Scale).",
+            "content": {
+              "image/gif": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No GIF for this exercise"
+          }
+        }
+      }
+    },
+    "/v1/exercises/{id}/related": {
+      "get": {
+        "tags": [
+          "Exercises"
+        ],
+        "summary": "5 related exercises (same target, prefer matching equipment)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ExerciseId"
+          },
+          {
+            "$ref": "#/components/parameters/Lang"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Related exercises",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Exercise"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/exercises/{id}/alternatives": {
+      "get": {
+        "tags": [
+          "Exercises"
+        ],
+        "summary": "Up to 10 swaps: same target muscle, different equipment (bodyweight and home equipment first)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ExerciseId"
+          },
+          {
+            "$ref": "#/components/parameters/Lang"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Alternative exercises, one per equipment type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Exercise"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/workouts/generate": {
+      "get": {
+        "tags": [
+          "Scale plan"
+        ],
+        "summary": "Generate a complete workout: warm-up, main sets, cool-down",
+        "description": "Scale plan ($99/month) only. Other plans get 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
+        "parameters": [
+          {
+            "name": "goal",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "strength",
+                "hypertrophy",
+                "endurance",
+                "fatloss",
+                "mobility"
+              ]
+            },
+            "description": "Default hypertrophy"
+          },
+          {
+            "name": "minutes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Session length, 10-120 (default 45)"
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "beginner",
+                "intermediate",
+                "advanced"
+              ]
+            },
+            "description": "Default intermediate"
+          },
+          {
+            "name": "equipment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated equipment the user has, e.g. dumbbell,band. Body weight is always allowed."
+          },
+          {
+            "name": "focus",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "full",
+                "upper",
+                "lower",
+                "push",
+                "pull",
+                "core"
+              ]
+            },
+            "description": "Default full"
+          },
+          {
+            "name": "avoid",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated: knee, shoulder, lowerBack, jumping, floor"
+          },
+          {
+            "name": "seed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Same seed and query = same workout"
+          },
+          {
+            "$ref": "#/components/parameters/Lang"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Workout with format (straight-sets or circuit), estimatedMinutes, warmup, main (sets, reps, restSeconds), cooldown, seed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "type": "object"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "Scale plan required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/exercises/{id}/progressions": {
+      "get": {
+        "tags": [
+          "Scale plan"
+        ],
+        "summary": "Up to 3 easier and 3 harder variations of the same movement",
+        "description": "Scale plan ($99/month) only. Other plans get 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ExerciseId"
+          },
+          {
+            "$ref": "#/components/parameters/Lang"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{ exerciseId, movementPattern, easier[], harder[] }",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "type": "object"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "Scale plan required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/exercises/{id}/joint-tags": {
+      "get": {
+        "tags": [
+          "Scale plan"
+        ],
+        "summary": "Joint-load tags: impact, knee, shoulder and lower-back load, floor work, apartment-friendly",
+        "description": "Scale plan ($99/month) only. Other plans get 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ExerciseId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{ impact, kneeLoad, shoulderLoad, lowerBackLoad (low|moderate|high), floorWork, apartmentFriendly }",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "type": "object"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "Scale plan required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/exercises/{id}/cues": {
+      "get": {
+        "tags": [
+          "Scale plan"
+        ],
+        "summary": "4 spoken coaching cues (text + MP3), 6 languages",
+        "description": "Scale plan ($99/month) only. Other plans get 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ExerciseId"
+          },
+          {
+            "$ref": "#/components/parameters/Lang"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{ language, data: [{ id, text, audio: { href, format } }] }",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "type": "object"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "Scale plan required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/cues/{cueId}.mp3": {
+      "get": {
+        "tags": [
+          "Scale plan"
+        ],
+        "summary": "Audio for one coaching cue",
+        "description": "Scale plan ($99/month) only. Other plans get 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
+        "parameters": [
+          {
+            "name": "cueId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "en, fr, es, pt, ja, zh"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MP3 audio",
+            "content": {
+              "audio/mpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "Scale plan required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/exercises/{id}/bodymap.svg": {
+      "get": {
+        "tags": [
+          "Scale plan"
+        ],
+        "summary": "Body-map SVG with this exercise's primary and secondary muscles highlighted",
+        "description": "Scale plan ($99/month) only. Other plans get 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ExerciseId"
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "front",
+                "back",
+                "both"
+              ]
+            },
+            "description": "front, back or both (default both)"
+          },
+          {
+            "name": "width",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Pixel width, 100-1200 (default 400)"
+          },
+          {
+            "name": "primaryColor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Hex colour for primary muscles (default e4572e)"
+          },
+          {
+            "name": "secondaryColor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Hex colour for secondary muscles (default f3a683)"
+          },
+          {
+            "name": "baseColor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Hex colour for other regions (default cbd2db)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SVG image",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "Scale plan required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/bodymap.svg": {
+      "get": {
+        "tags": [
+          "Scale plan"
+        ],
+        "summary": "Body-map SVG for any list of region ids",
+        "description": "Scale plan ($99/month) only. Other plans get 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
+        "parameters": [
+          {
+            "name": "primary",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated region ids"
+          },
+          {
+            "name": "secondary",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated region ids"
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "front",
+                "back",
+                "both"
+              ]
+            },
+            "description": "front, back or both (default both)"
+          },
+          {
+            "name": "width",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Pixel width, 100-1200 (default 400)"
+          },
+          {
+            "name": "primaryColor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Hex colour for primary muscles (default e4572e)"
+          },
+          {
+            "name": "secondaryColor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Hex colour for secondary muscles (default f3a683)"
+          },
+          {
+            "name": "baseColor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Hex colour for other regions (default cbd2db)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SVG image",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "Scale plan required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/bodymap/regions": {
+      "get": {
+        "tags": [
+          "Scale plan"
+        ],
+        "summary": "Region ids per view, matching insights.muscles",
+        "description": "Scale plan ($99/month) only. Other plans get 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "{ data: { front: string[], back: string[] } }",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "type": "object"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "Scale plan required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/exercises/{id}/calories": {
+      "get": {
+        "tags": [
+          "Exercises"
+        ],
+        "summary": "Estimate kcal burned (MET × bodyweight × duration)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ExerciseId"
+          },
+          {
+            "name": "bodyweightKg",
+            "in": "query",
+            "required": true,
+            "description": "User bodyweight in kilograms",
+            "schema": {
+              "type": "number",
+              "minimum": 30,
+              "maximum": 250
+            }
+          },
+          {
+            "name": "minutes",
+            "in": "query",
+            "required": true,
+            "description": "Duration in minutes",
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 600
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Lang"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Calorie estimate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "exerciseId",
+                        "met",
+                        "bodyweightKg",
+                        "minutes",
+                        "kcal"
+                      ],
+                      "properties": {
+                        "exerciseId": {
+                          "type": "string",
+                          "example": "0001"
+                        },
+                        "met": {
+                          "type": "number",
+                          "example": 3.5
+                        },
+                        "bodyweightKg": {
+                          "type": "number",
+                          "example": 80
+                        },
+                        "minutes": {
+                          "type": "number",
+                          "example": 30
+                        },
+                        "kcal": {
+                          "type": "number",
+                          "example": 140
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/random": {
+      "get": {
+        "tags": [
+          "Exercises"
+        ],
+        "summary": "Return one random exercise",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Lang"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Random exercise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Exercise"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/popular": {
+      "get": {
+        "tags": [
+          "Exercises"
+        ],
+        "summary": "Top 50 exercises by usage volume",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Lang"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Top 50 exercises",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Exercise"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/workouts": {
+      "get": {
+        "tags": [
+          "Workouts"
+        ],
+        "summary": "List curated workouts (paginated, filterable)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "beginner",
+                "intermediate",
+                "advanced"
+              ]
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "push",
+                "pull",
+                "legs",
+                "full_body",
+                "core",
+                "hiit",
+                "cardio",
+                "recovery"
+              ]
+            }
+          },
+          {
+            "name": "maxDurationMinutes",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 600
+            }
+          },
+          {
+            "name": "equipment",
+            "in": "query",
+            "description": "Match if any in equipment_needed",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Lang"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated workouts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/WorkoutListResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/workouts/{id}": {
+      "get": {
+        "tags": [
+          "Workouts"
+        ],
+        "summary": "Workout with embedded exercise list",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Lang"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Workout detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Workout"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/programs": {
+      "get": {
+        "tags": [
+          "Programs"
+        ],
+        "summary": "List multi-week programs (paginated, filterable)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "beginner",
+                "intermediate",
+                "advanced"
+              ]
+            }
+          },
+          {
+            "name": "goal",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "strength",
+                "hypertrophy",
+                "fat_loss",
+                "endurance",
+                "mobility"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Lang"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated programs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProgramListResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/programs/{id}": {
+      "get": {
+        "tags": [
+          "Programs"
+        ],
+        "summary": "Program with embedded week × day schedule",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Lang"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Program detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Program"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/bodyparts": {
+      "get": {
+        "tags": [
+          "Taxonomies"
+        ],
+        "summary": "List body parts (10 entries, localized)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Lang"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Body parts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/v1/equipment": {
+      "get": {
+        "tags": [
+          "Taxonomies"
+        ],
+        "summary": "List equipment types (localized)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Lang"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Equipment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/v1/targets": {
+      "get": {
+        "tags": [
+          "Taxonomies"
+        ],
+        "summary": "List target muscles (localized)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Lang"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Target muscles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/v1/me": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Current API key info: tier, quota used, quota limit, reset",
+        "responses": {
+          "200": {
+            "description": "Account info",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "tier",
+                        "quotaUsed",
+                        "quotaLimit",
+                        "quotaPeriod",
+                        "resetAt"
+                      ],
+                      "properties": {
+                        "tier": {
+                          "type": "string",
+                          "enum": [
+                            "free",
+                            "starter",
+                            "pro",
+                            "scale"
+                          ]
+                        },
+                        "quotaUsed": {
+                          "type": "integer",
+                          "example": 47
+                        },
+                        "quotaLimit": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "example": 100,
+                          "description": "Requests allowed per UTC day. null means unlimited (Scale tier)."
+                        },
+                        "resetAt": {
+                          "type": "string",
+                          "example": "2026-08-11T00:00:00.000Z",
+                          "description": "ISO timestamp of the next UTC midnight, when the daily quota resets"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "fed_live_<24chars>",
+        "description": "API key issued at https://fitexercisedb.com/en/login. Format: `fed_live_` + 24 base62 chars. Sent as `Authorization: Bearer fed_live_…`."
+      }
+    },
+    "parameters": {
+      "ExerciseId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "4-digit zero-padded exercise ID, e.g. 0001",
+        "schema": {
+          "type": "string",
+          "pattern": "^[0-9]{4}$",
+          "example": "0001"
+        }
+      },
+      "Page": {
+        "name": "page",
+        "in": "query",
+        "description": "1-indexed page number",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        }
+      },
+      "PageSize": {
+        "name": "pageSize",
+        "in": "query",
+        "description": "Items per page (max 100)",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 50
+        }
+      },
+      "Lang": {
+        "name": "lang",
+        "in": "query",
+        "description": "Response language. en · fr · es · pt · zh · ja. Falls back to Accept-Language header, then English.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "en",
+            "fr",
+            "es",
+            "pt",
+            "zh",
+            "ja"
+          ]
+        }
+      }
+    },
+    "schemas": {
+      "Exercise": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "bodyPart",
+          "target",
+          "equipment"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "0001"
+          },
+          "name": {
+            "type": "string",
+            "example": "3/4 Sit-up"
+          },
+          "bodyPart": {
+            "type": "string",
+            "example": "Waist"
+          },
+          "target": {
+            "type": "string",
+            "example": "Abs"
+          },
+          "equipment": {
+            "type": "string",
+            "example": "Body Weight"
+          },
+          "category": {
+            "type": "string",
+            "nullable": true,
+            "example": "strength"
+          },
+          "difficulty": {
+            "type": "string",
+            "nullable": true,
+            "example": "beginner"
+          },
+          "mechanic": {
+            "type": "string",
+            "nullable": true,
+            "example": "isolation"
+          },
+          "force": {
+            "type": "string",
+            "nullable": true,
+            "example": "push"
+          },
+          "met": {
+            "type": "number",
+            "nullable": true,
+            "example": 3.5
+          },
+          "caloriesPerMinute": {
+            "type": "number",
+            "nullable": true,
+            "example": 4.3
+          },
+          "averageCaloriesPerMinute": {
+            "type": "number",
+            "nullable": true,
+            "example": 4.3
+          },
+          "averageCaloriesPerHour": {
+            "type": "number",
+            "nullable": true,
+            "example": 258
+          },
+          "secondaryMuscles": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "Hip Flexors",
+              "Lower Back"
+            ]
+          },
+          "instructions": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "insights": {
+            "$ref": "#/components/schemas/Insights"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "fr",
+              "es",
+              "pt",
+              "zh",
+              "ja"
+            ]
+          }
+        }
+      },
+      "Region": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Body-map region id",
+            "enum": [
+              "abs",
+              "obliques",
+              "chest",
+              "serratus",
+              "biceps",
+              "triceps",
+              "forearms",
+              "front-delts",
+              "side-delts",
+              "rear-delts",
+              "traps",
+              "neck",
+              "upper-back",
+              "lats",
+              "lower-back",
+              "glutes",
+              "quads",
+              "hip-flexors",
+              "hamstrings",
+              "adductors",
+              "abductors",
+              "calves",
+              "shins",
+              "heart"
+            ]
+          },
+          "view": {
+            "type": "string",
+            "enum": [
+              "front",
+              "back"
+            ]
+          }
+        }
+      },
+      "Prescription": {
+        "type": "object",
+        "properties": {
+          "sets": {
+            "type": "string",
+            "example": "3-4"
+          },
+          "reps": {
+            "type": "string",
+            "example": "6-12"
+          },
+          "restSeconds": {
+            "type": "string",
+            "example": "90-120"
+          }
+        }
+      },
+      "Insights": {
+        "type": "object",
+        "description": "Computed from the exercise's own fields. Ids are the same in every language. Fields listed in `derived` come from rules on the exercise name and general training guidance, not from the source data.",
+        "properties": {
+          "muscles": {
+            "type": "object",
+            "description": "Ready to highlight on a front/back body diagram",
+            "properties": {
+              "primary": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Region"
+                }
+              },
+              "secondary": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Region"
+                }
+              }
+            }
+          },
+          "equipmentList": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "dumbbell",
+              "exercise ball"
+            ]
+          },
+          "location": {
+            "type": "string",
+            "enum": [
+              "home",
+              "gym",
+              "both"
+            ],
+            "description": "gym = needs a machine, cable or barbell"
+          },
+          "laterality": {
+            "type": "string",
+            "enum": [
+              "unilateral",
+              "bilateral"
+            ]
+          },
+          "movementPattern": {
+            "type": "string",
+            "enum": [
+              "squat",
+              "hinge",
+              "lunge",
+              "horizontal-push",
+              "vertical-push",
+              "horizontal-pull",
+              "vertical-pull",
+              "carry",
+              "core",
+              "isolation",
+              "cardio",
+              "mobility"
+            ]
+          },
+          "programming": {
+            "description": "Suggested defaults. kind=reps for strength work, kind=time for cardio, flexibility and balance.",
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "reps"
+                    ]
+                  },
+                  "strength": {
+                    "$ref": "#/components/schemas/Prescription"
+                  },
+                  "hypertrophy": {
+                    "$ref": "#/components/schemas/Prescription"
+                  },
+                  "endurance": {
+                    "$ref": "#/components/schemas/Prescription"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "time"
+                    ]
+                  },
+                  "beginner": {
+                    "type": "string",
+                    "example": "10-15 min"
+                  },
+                  "intermediate": {
+                    "type": "string"
+                  },
+                  "advanced": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "derived": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "laterality",
+              "movementPattern",
+              "programming"
+            ]
+          }
+        }
+      },
+      "ExerciseLinks": {
+        "type": "object",
+        "properties": {
+          "self": {
+            "type": "object",
+            "properties": {
+              "href": {
+                "type": "string"
+              }
+            }
+          },
+          "related": {
+            "type": "object",
+            "properties": {
+              "href": {
+                "type": "string"
+              }
+            }
+          },
+          "calories": {
+            "type": "object",
+            "properties": {
+              "href": {
+                "type": "string"
+              },
+              "templated": {
+                "type": "boolean",
+                "example": true
+              }
+            }
+          },
+          "marketplacePreview": {
+            "type": "object",
+            "properties": {
+              "href": {
+                "type": "string"
+              }
+            }
+          },
+          "license": {
+            "type": "object",
+            "description": "License of the API data (same URL as the top-level `_license`).",
+            "properties": {
+              "href": {
+                "type": "string",
+                "format": "uri",
+                "example": "https://fitexercisedb.com/en/legal/terms#api-data"
+              }
+            }
+          }
+        }
+      },
+      "LicenseEnvelope": {
+        "type": "object",
+        "description": "Every JSON object returned by /v1/*, successes and problem+json errors alike, carries a top-level `_license` with the URL of the API data license (Terms, section 3a). Array bodies are never wrapped; GIF responses carry the license in the headers only. The same URL is sent in `Link: <...>; rel=\"license\"` and the `X-Data-License` header.",
+        "properties": {
+          "_license": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://fitexercisedb.com/en/legal/terms#api-data",
+            "description": "URL of the API data license."
+          }
+        }
+      },
+      "ExerciseWithLinks": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Exercise"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "alternatives": {
+                "type": "array",
+                "description": "Up to 5 swaps: same target, different equipment",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "equipment": {
+                      "type": "string"
+                    },
+                    "difficulty": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "location": {
+                      "type": "string",
+                      "enum": [
+                        "home",
+                        "gym",
+                        "both"
+                      ]
+                    }
+                  }
+                }
+              },
+              "caloriesForBodyweight": {
+                "type": "object",
+                "description": "Only when ?bodyweightKg= is sent",
+                "properties": {
+                  "bodyweightKg": {
+                    "type": "number"
+                  },
+                  "perMinute": {
+                    "type": "number"
+                  },
+                  "perHour": {
+                    "type": "number"
+                  }
+                }
+              },
+              "_links": {
+                "$ref": "#/components/schemas/ExerciseLinks"
+              }
+            }
+          }
+        ]
+      },
+      "Pagination": {
+        "type": "object",
+        "required": [
+          "page",
+          "pageSize",
+          "total",
+          "totalPages"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "example": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "example": 50
+          },
+          "total": {
+            "type": "integer",
+            "example": 1324
+          },
+          "totalPages": {
+            "type": "integer",
+            "example": 27
+          }
+        }
+      },
+      "ExerciseListResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "pagination"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Exercise"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        }
+      },
+      "WorkoutSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "level",
+          "durationMinutes",
+          "category"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced"
+            ]
+          },
+          "durationMinutes": {
+            "type": "integer"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "push",
+              "pull",
+              "legs",
+              "full_body",
+              "core",
+              "hiit",
+              "cardio",
+              "recovery"
+            ]
+          },
+          "equipmentNeeded": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "WorkoutExercise": {
+        "type": "object",
+        "required": [
+          "position",
+          "exerciseId",
+          "name",
+          "bodyPart",
+          "target",
+          "equipment"
+        ],
+        "properties": {
+          "position": {
+            "type": "integer"
+          },
+          "exerciseId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "bodyPart": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "equipment": {
+            "type": "string"
+          },
+          "sets": {
+            "type": "integer",
+            "nullable": true
+          },
+          "reps": {
+            "type": "integer",
+            "nullable": true
+          },
+          "restSeconds": {
+            "type": "integer",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "Workout": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WorkoutSummary"
+          },
+          {
+            "type": "object",
+            "required": [
+              "exercises"
+            ],
+            "properties": {
+              "exercises": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/WorkoutExercise"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "WorkoutListResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "pagination"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkoutSummary"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        }
+      },
+      "ProgramSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "weeks",
+          "level",
+          "goal",
+          "daysPerWeek"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "weeks": {
+            "type": "integer"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced"
+            ]
+          },
+          "goal": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "hypertrophy",
+              "fat_loss",
+              "endurance",
+              "mobility"
+            ]
+          },
+          "daysPerWeek": {
+            "type": "integer"
+          }
+        }
+      },
+      "ProgramScheduleEntry": {
+        "type": "object",
+        "required": [
+          "week",
+          "day",
+          "workout"
+        ],
+        "properties": {
+          "week": {
+            "type": "integer"
+          },
+          "day": {
+            "type": "integer"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "workout": {
+            "$ref": "#/components/schemas/WorkoutSummary"
+          }
+        }
+      },
+      "Program": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProgramSummary"
+          },
+          {
+            "type": "object",
+            "required": [
+              "schedule"
+            ],
+            "properties": {
+              "schedule": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ProgramScheduleEntry"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ProgramListResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "pagination"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgramSummary"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "description": "RFC 7807 problem details",
+        "required": [
+          "type",
+          "title",
+          "status"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://fitexercisedb.com/errors/not-found"
+          },
+          "title": {
+            "type": "string",
+            "example": "Exercise not found"
+          },
+          "status": {
+            "type": "integer",
+            "example": 404
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Invalid request",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                {
+                  "$ref": "#/components/schemas/LicenseEnvelope"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Missing or invalid API key",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                {
+                  "$ref": "#/components/schemas/LicenseEnvelope"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Resource not found",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                {
+                  "$ref": "#/components/schemas/LicenseEnvelope"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Unprocessable": {
+        "description": "Resource exists but is missing required fields for the operation",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                {
+                  "$ref": "#/components/schemas/LicenseEnvelope"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Rate limit or quota exceeded",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                {
+                  "$ref": "#/components/schemas/LicenseEnvelope"
+                }
+              ]
+            }
+          }
+        },
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Seconds until the next allowed request"
+          }
+        }
+      }
+    }
+  }
+}

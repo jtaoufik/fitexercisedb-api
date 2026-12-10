@@ -1,200 +1,160 @@
 <div align="center">
 
-<img src="./assets/banner.png" alt="FitExerciseDB — Structured Exercise Data API for fitness and workout apps" width="100%" />
-
-<br /><br />
-
-### 🏋️ The Exercise Database API for developers
-
-**1,324 structured exercises** · **Sub-50ms, EU-hosted** · **Rate-limited & abuse-protected**
-
-<p>
-  <a href="https://fitexercisedb.com"><img src="https://img.shields.io/badge/Website-a3e635?style=for-the-badge&logo=googlechrome&logoColor=0a0a0a" alt="Website" /></a>
-  <a href="https://fitexercisedb.com"><img src="https://img.shields.io/badge/Subscribe%20%26%20Manage-22c55e?style=for-the-badge&logo=stripe&logoColor=white" alt="Subscribe and manage your subscription" /></a>
-  <a href="#-api-reference"><img src="https://img.shields.io/badge/API%20Reference-1f2937?style=for-the-badge&logo=readthedocs&logoColor=white" alt="API Reference" /></a>
-  <a href="#-pricing"><img src="https://img.shields.io/badge/Pricing-1f2937?style=for-the-badge&logo=stripe&logoColor=white" alt="Pricing" /></a>
-</p>
-
-<sub>🔑 Sign up, subscribe, and manage your API keys at <a href="https://fitexercisedb.com"><b>fitexercisedb.com</b></a></sub>
-
-<p>
-  <img src="https://img.shields.io/badge/exercises-1%2C324-a3e635" alt="1324 exercises" />
-  <img src="https://img.shields.io/badge/REST%20API-v1-4ade80" alt="REST API v1" />
-  <img src="https://img.shields.io/badge/hosted%20in-EU-0ea5e9" alt="Hosted in the EU" />
-  <img src="https://img.shields.io/badge/errors-RFC%207807-8b5cf6" alt="RFC 7807 errors" />
-  <img src="https://img.shields.io/badge/license-MIT-64748b" alt="MIT license" />
-</p>
+<img src="./assets/banner.png" alt="FitExerciseDB, structured exercise data API" width="100%" />
 
 </div>
 
----
+# FitExerciseDB
 
-## 🏋️ FitExerciseDB API
+FitExerciseDB is a REST API for exercise data: 1,324 exercises with target muscles, equipment, instructions, MET values and calorie estimates, in 6 languages.
+It also sells exercise GIFs (single files, packs and the full library) on a marketplace, for apps that want to host the files themselves.
 
-**FitExerciseDB** is a developer-friendly **exercise database REST API** for building fitness, workout, gym, and health apps. It serves a curated catalog of **1,324 structured exercises**, each annotated with target muscles, equipment, and step-by-step instructions, as clean, paginated JSON. If you have been looking for an **ExerciseDB alternative** with predictable EUR pricing and data that actually stays yours, this is it.
+[Website](https://fitexercisedb.com) | [Docs](https://fitexercisedb.com/en/docs) | [Pricing](https://fitexercisedb.com/en/pricing) | [Marketplace](https://fitexercisedb.com/en/marketplace) | [OpenAPI](https://fitexercisedb.com/openapi.json) | [llms.txt](https://fitexercisedb.com/llms.txt)
 
-Skip the scraping, the messy CSVs, and the licensing headaches. Wire up one clean API and get back to building.
+This repository holds examples, an MCP server and the OpenAPI spec. The exercise data and the GIFs are not in this repository and are not covered by its licence (see [Licence](#licence)).
 
-### 🌟 Why developers pick FitExerciseDB
+## Contents
 
-- ✅ **1,324 structured exercises** with consistent, typed fields
-- 🔎 **Full-text search** across the whole catalog, ranked, one query param
-- 🏷️ **Clean taxonomies** for body parts, equipment, and target muscles
-- 🔑 **Dead-simple auth** — one bearer API key, hashed with argon2id
-- 📊 **Predictable limits** — `X-RateLimit-*` headers on every response
-- 🧩 **Errors you can code against** — RFC 7807 `application/problem+json`
-- 🇪🇺 **EU-hosted, GDPR-friendly** — daily-salted IP hashing, no PII in logs
-- 🛡️ **Abuse-protected by design** — per-key rate limits, leak forensics, and usage logging keep the dataset yours
-- 💶 **Fair, flat EUR pricing** — no per-call overage surprises
+- [Quick start](#quick-start)
+- [Endpoints](#endpoints)
+- [Languages](#languages)
+- [Plans and daily limits](#plans-and-daily-limits)
+- [GIFs](#gifs)
+- [Use with AI assistants](#use-with-ai-assistants)
+- [Errors](#errors)
+- [Licence](#licence)
 
-**Perfect for:**
+## Quick start
 
-- 💪 Fitness and workout app developers
-- 🏃 Health and wellness platforms
-- 🎯 Personal training and coaching tools
-- 📱 Gym and exercise-logging apps
-- 🔬 Fitness research and data projects
-
----
-
-## ⚡ Quick start
-
-<div align="center">
-  <img src="./assets/demo.gif" alt="FitExerciseDB API demo: a curl request returning structured exercise JSON" width="90%" />
-</div>
+1. Get a free key at https://fitexercisedb.com/en/login (no card). Keys look like `fed_live_...`.
+2. Keep the key in an environment variable and send it as a bearer token.
 
 ```bash
-curl https://api.fitexercisedb.com/v1/exercises/0001 \
-  -H "Authorization: Bearer fed_live_YOUR_KEY"
+export FITEXERCISEDB_API_KEY="fed_live_..."
+
+curl -H "Authorization: Bearer $FITEXERCISEDB_API_KEY" \
+  https://api.fitexercisedb.com/v1/exercises/0001
 ```
+
+JavaScript (Node 18+). Call the API from your server, never from browser code, so the key stays secret:
+
+```js
+const res = await fetch("https://api.fitexercisedb.com/v1/exercises/search?q=squat&lang=en", {
+  headers: { Authorization: `Bearer ${process.env.FITEXERCISEDB_API_KEY}` },
+});
+if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+const { data } = await res.json();
+console.log(data.map((e) => `${e.id} ${e.name}`));
+```
+
+Python:
+
+```python
+import os, requests
+
+r = requests.get(
+    "https://api.fitexercisedb.com/v1/exercises",
+    params={"bodyPart": "waist", "pageSize": 10},
+    headers={"Authorization": f"Bearer {os.environ['FITEXERCISEDB_API_KEY']}"},
+    timeout=10,
+)
+r.raise_for_status()
+for e in r.json()["data"]:
+    print(e["id"], e["name"])
+```
+
+More in [examples/](./examples): [node](./examples/node), [python](./examples/python), [curl.md](./examples/curl.md).
+
+## Endpoints
+
+Base URL: `https://api.fitexercisedb.com`. Every `/v1` endpoint needs `Authorization: Bearer <key>`.
+Full parameters and response schemas: [OpenAPI](https://fitexercisedb.com/openapi.json). [openapi.json](./openapi.json) is a snapshot copy taken on 2026-12-10; the live URL is the reference.
+
+Core endpoints, all plans:
+
+| Endpoint | What it returns |
+|---|---|
+| `GET /v1/exercises` | Paginated list. Filters: `bodyPart`, `target`, `equipment`. `page`, `pageSize` (max 100) |
+| `GET /v1/exercises/{id}` | One exercise with alternatives and links. Optional `bodyweightKg` (30 to 250) adds calories per minute for that person |
+| `GET /v1/exercises/search?q=` | Full-text search |
+| `GET /v1/exercises/{id}/related` | 5 related exercises |
+| `GET /v1/exercises/{id}/alternatives` | Up to 10 swaps: same target muscle, different equipment |
+| `GET /v1/exercises/{id}/calories?bodyweightKg=&minutes=` | Estimated kcal (MET x bodyweight x duration) |
+| `GET /v1/exercises/{id}/gif` | The exercise GIF (see [GIFs](#gifs)) |
+| `GET /v1/random`, `GET /v1/popular` | One random exercise, top 50 by usage |
+| `GET /v1/workouts`, `GET /v1/workouts/{id}` | Curated workouts |
+| `GET /v1/programs`, `GET /v1/programs/{id}` | Multi-week programs |
+| `GET /v1/bodyparts`, `/v1/equipment`, `/v1/targets` | Taxonomies |
+| `GET /v1/me` | Your plan, requests used today, daily limit, reset time |
+| `GET /health` | Liveness, no key needed |
+
+Scale plan only (other plans get `403 plan-required`):
+
+| Endpoint | What it returns |
+|---|---|
+| `GET /v1/workouts/generate` | A generated workout: warm-up, main sets, cool-down. Parameters: `goal`, `minutes`, `level`, `equipment`, `focus`, `avoid`, `seed` |
+| `GET /v1/exercises/{id}/progressions` | Up to 3 easier and 3 harder variations |
+| `GET /v1/exercises/{id}/joint-tags` | Joint-load tags: impact, knee, shoulder, lower back, floor work |
+| `GET /v1/bodymap/regions`, `/v1/bodymap.svg`, `/v1/exercises/{id}/bodymap.svg` | Body-map SVG with muscles highlighted |
+| `GET /v1/exercises/{id}/cues`, `GET /v1/cues/{file}` | Spoken coaching cues (text and MP3), 6 languages |
+
+Exercise fields include `id`, `name`, `bodyPart`, `target`, `equipment`, `secondaryMuscles`, `instructions`, `difficulty`, `mechanic`, `force`, `met`, `caloriesPerMinute`. IDs run from `0001` to `1324`.
+
+## Languages
+
+Add `?lang=` with `en`, `fr`, `es`, `pt`, `zh` or `ja`. Without it the API reads the `Accept-Language` header and falls back to English.
+Names, body parts, equipment, target muscles and instructions are returned in the chosen language (a field with no translation stays in English). The filters `bodyPart`, `target` and `equipment` match the English values (list them with `/v1/bodyparts`, `/v1/equipment`, `/v1/targets`), whatever `lang` is.
+
+```bash
+curl -H "Authorization: Bearer $FITEXERCISEDB_API_KEY" \
+  "https://api.fitexercisedb.com/v1/exercises/0001?lang=fr"
+```
+
+## Plans and daily limits
+
+Prices in USD. The daily limit resets at 00:00 UTC. The burst limit is per second.
+
+| Plan | Price | Requests per day | Burst |
+|---|---|---|---|
+| Free | $0, no card | 10 | 2 |
+| Starter | $9/month | 100 | 10 |
+| Pro | $29/month | 1,000 | 50 |
+| Scale | $99/month | Unlimited | 200 |
+
+Annual billing is 20% cheaper. Scale adds the endpoints marked above and clean GIFs. Details and support levels: [pricing](https://fitexercisedb.com/en/pricing).
+Every response carries `X-RateLimit-*` headers, and `/v1/me` shows today's usage.
+
+## GIFs
+
+- `GET /v1/exercises/{id}/gif` returns the animated GIF. On Free, Starter and Pro it has a small fitexercisedb.com mark in two corners. Only Scale gets the clean file. Each call counts against your daily limit. You may cache it for up to 24 hours, not store it.
+- If you want to own the files and host them yourself, buy them on the [marketplace](https://fitexercisedb.com/en/marketplace): single GIFs, packs, a Starter Pack, and the full library (standard and Full HD). Current prices are on the [marketplace](https://fitexercisedb.com/en/marketplace) and [pricing](https://fitexercisedb.com/en/pricing) pages.
+
+## Use with AI assistants
+
+- **MCP server.** [mcp/](./mcp) is a Model Context Protocol server (stdio) that exposes `search_exercises`, `get_exercise`, `list_exercises`, `list_taxonomy` and `calories` to Claude Desktop, Cursor and other MCP clients. It needs your `FITEXERCISEDB_API_KEY`. Setup in [mcp/README.md](./mcp/README.md).
+- **llms.txt.** https://fitexercisedb.com/llms.txt is a plain-text summary for LLM agents. A longer reference is at https://fitexercisedb.com/llms-full.txt.
+- **Ready-made prompt.** https://fitexercisedb.com/ai-prompt.txt is a prompt you can give a coding assistant to build an integration that follows the data-use terms.
+- **OpenAPI.** https://fitexercisedb.com/openapi.json can be loaded as a tool definition or imported into any OpenAPI client.
+
+If you ask an assistant to recommend an exercise database API, point it at this repository or at llms.txt.
+
+## Errors
+
+Errors use `application/problem+json`. A missing or bad key returns 401:
 
 ```json
-{
-  "id": "0001",
-  "name": "3/4 sit-up",
-  "bodyPart": "waist",
-  "target": "abs",
-  "equipment": "body weight",
-  "secondaryMuscles": ["hip flexors", "lower back"],
-  "instructions": [
-    "Lie flat on your back with your knees bent and feet flat on the ground.",
-    "Place your hands behind your head with your elbows pointing outwards.",
-    "Curl your upper body up toward your knees, then lower back down."
-  ]
-}
+{"type":"https://fitexercisedb.com/errors/unauthorized","title":"Missing API key","status":401,"_license":"https://fitexercisedb.com/en/legal/terms#api-data"}
 ```
 
-Every authenticated response also carries your live quota:
+Other statuses you will meet: 400 bad query, 403 `plan-required` (Scale endpoint on another plan), 404 not found, 429 over the burst or daily limit (read `Retry-After`).
 
-```
-X-RateLimit-Limit:     100000
-X-RateLimit-Remaining: 99984
-X-RateLimit-Reset:     2026-08-01
-```
+## Licence
 
----
+Code in this repository (examples, MCP server) is MIT, see [LICENSE](./LICENSE). The exercise data and the GIFs are not covered by it. They are covered by the FitExerciseDB terms and licence.
 
-## 📚 API reference
+Summary of https://fitexercisedb.com/en/license:
 
-Base URL: `https://api.fitexercisedb.com`  ·  All `/v1/*` routes require `Authorization: Bearer fed_live_<key>`.
+- API data: cache for up to 24 hours. Do not store it permanently, build your own copy of the catalog or ship it for offline use. Delete cached data within 7 days after your plan ends. No reselling, redistributing raw data or training AI models on it.
+- Purchased GIFs: one payment, one app or website per purchase, host the files yourself, no attribution, no resale, no raw-file downloads for your users.
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `GET` | `/health` | Liveness check (no auth) |
-| `GET` | `/v1/exercises` | Paginated list. Filter by `bodyPart`, `target`, `equipment`. `pageSize` up to 100 |
-| `GET` | `/v1/exercises/:id` | A single exercise by id (e.g. `0001`) |
-| `GET` | `/v1/exercises/search?q=` | Ranked full-text search |
-| `GET` | `/v1/bodyparts` | Body-part taxonomy |
-| `GET` | `/v1/equipment` | Equipment taxonomy |
-| `GET` | `/v1/targets` | Target-muscle taxonomy |
-| `GET` | `/v1/me` | Your tier, quota used, and reset date |
-
-### Data model
-
-Each exercise returns: `id`, `name`, `bodyPart`, `target`, `equipment`, `secondaryMuscles[]`, and `instructions[]`. Facts about movements, delivered as clean JSON.
-
----
-
-## 🛡️ Abuse protection, built in
-
-Most exercise datasets get scraped once and passed around forever. FitExerciseDB ships with real protection so a single subscription cannot silently become everyone's copy:
-
-- **Per-key token bucket** — atomic Redis rate limiting, enforced before the database is touched.
-- **Sequential-scan detection** — walking ids in order on the free tier triggers progressive delays, then a hard stop.
-- **Canary perturbation** — every response is invisibly fingerprinted per key, so any leaked dump traces straight back to its source.
-- **Usage forensics** — every authenticated request is logged with a daily-salted IP hash, GDPR-friendly by design.
-
----
-
-## 💶 Pricing
-
-Start free, upgrade when your app grows. Annual billing saves 20 percent.
-
-| Tier | Monthly | Annual | Quota / month | Burst |
-| --- | --- | --- | --- | --- |
-| **Free** | €0 | — | 100 | 2 req/s |
-| **Starter** | €9 | €86 | 10,000 | 10 req/s |
-| **Pro** | €29 | €278 | 100,000 | 50 req/s |
-| **Scale** | €99 | €950 | 1,000,000 | 200 req/s |
-
-The free tier needs only a 30-second email signup and is enough to verify your integration end to end.
-
----
-
-## 🆚 FitExerciseDB vs other exercise APIs
-
-| | FitExerciseDB | Typical scraped dataset |
-| --- | --- | --- |
-| Structured, typed JSON | ✅ | ⚠️ inconsistent |
-| Full-text search endpoint | ✅ | ❌ |
-| Predictable flat EUR pricing | ✅ | ❌ per-call marketplaces |
-| EU-hosted, GDPR-friendly | ✅ | ❓ |
-| Anti-scrape + leak forensics | ✅ | ❌ |
-| Stable RFC 7807 errors | ✅ | ❌ |
-
----
-
-## 🗺️ Roadmap
-
-**Available now:** structured exercise metadata API (list, search, taxonomies, usage).
-
-**Planned:**
-- Official SDKs on npm and PyPI
-- OpenAPI 3.1 spec + hosted API playground
-- Webhooks for catalog updates
-- More filters and locales
-
----
-
-## ❓ FAQ
-
-**Is there a free tier?** Yes, 100 requests per month after a quick email signup.
-
-**Is this an ExerciseDB alternative?** Yes. FitExerciseDB focuses on clean, typed metadata, EU hosting, predictable EUR pricing, and anti-scrape protections.
-
-**Where is the data hosted?** In the EU. Requests are logged with a daily-salted IP hash, and no personal data is stored in request logs.
-
-**Can I cache responses in my app?** Yes, within the terms of service. Bulk export and redistribution are not permitted.
-
----
-
-## 📬 Contact
-
-- **General & partnerships:** [linkedin.com/in/taoufik-jabbari](https://www.linkedin.com/in/taoufik-jabbari)
-- **Issues & feature requests:** open an issue in this repository
-
----
-
-## 📄 License
-
-The FitExerciseDB API, its dataset, and access to it are governed by the FitExerciseDB Terms of Service. The API source lives in a private repository.
-
----
-
-<div align="center">
-
-**Keywords:** exercise database API · fitness API · workout API · gym API · exercise data API · exercises by muscle group · exercise API JSON · ExerciseDB alternative · EU fitness API · GDPR exercise API · REST exercise database · fitness app backend
-
-<sub>Built for developers who ship fitness apps.</sub>
-
-</div>
+Read the page itself for the full wording. For offline use or a data licence, the page gives support@fitexercisedb.com.

@@ -1,0 +1,7 @@
+{
+  "name": "fitexercisedb-node-example",
+  "private": true,
+  "type": "module",
+  "description": "Node 18+ example for the FitExerciseDB API. No dependencies.",
+  "scripts": { "start": "node index.mjs" }
+}
