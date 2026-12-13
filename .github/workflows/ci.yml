@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  js-sdk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdk/js
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sdk/js/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  python-sdk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdk/python
+    strategy:
+      matrix:
+        python: ["3.9", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]"
+      - run: pytest
+
+  mcp:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mcp/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  starters:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        starter: [nextjs-workout, react-native-workout]
+    defaults:
+      run:
+        working-directory: starters/${{ matrix.starter }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: starters/${{ matrix.starter }}/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+
+  repo-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: No API keys in the repository
+        run: |
+          if grep -rIn "fed_live_[A-Za-z0-9]\{20,\}" . --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.next --exclude-dir=.venv; then
+            echo "A real-looking API key is committed"; exit 1
+          fi
+      - name: openapi.json is valid JSON
+        run: python3 -c "import json; d=json.load(open('openapi.json')); assert d['openapi'].startswith('3.')"

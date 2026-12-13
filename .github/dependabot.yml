@@ -1,0 +1,20 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /sdk/js
+    schedule: { interval: monthly }
+  - package-ecosystem: npm
+    directory: /mcp
+    schedule: { interval: monthly }
+  - package-ecosystem: npm
+    directory: /starters/nextjs-workout
+    schedule: { interval: monthly }
+  - package-ecosystem: npm
+    directory: /starters/react-native-workout
+    schedule: { interval: monthly }
+  - package-ecosystem: pip
+    directory: /sdk/python
+    schedule: { interval: monthly }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }

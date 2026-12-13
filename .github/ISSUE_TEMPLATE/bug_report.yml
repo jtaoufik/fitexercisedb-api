@@ -1,0 +1,30 @@
+name: Bug report
+description: Something in the SDKs, MCP server, starters or examples does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste your API key. Questions about plans, billing or the data itself: see the website contact page.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [JavaScript SDK, Python SDK, MCP server, Next.js starter, React Native starter, Examples, OpenAPI snapshot, Docs]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal code to reproduce
+      render: text
+  - type: input
+    id: versions
+    attributes:
+      label: Package version, Node or Python version, OS

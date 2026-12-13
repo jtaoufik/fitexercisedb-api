@@ -4,7 +4,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 
 const BASE = process.env.FITEXERCISEDB_API_URL ?? "https://api.fitexercisedb.com";
-const LANGS = ["en", "fr", "es", "pt", "zh", "ja"] as const;
+const LANGS = ["en", "fr", "es", "pt", "zh", "ja", "de", "it", "tr", "ru", "ar", "ko"] as const;
 const lang = z.enum(LANGS).optional().describe("Response language: en, fr, es, pt, zh or ja. Default en.");
 
 type ToolResult = { content: { type: "text"; text: string }[]; isError?: boolean };
@@ -27,7 +27,7 @@ async function call(
   const key = process.env.FITEXERCISEDB_API_KEY;
   if (!key) {
     return fail(
-      "FITEXERCISEDB_API_KEY is not set. Get a free key at https://fitexercisedb.com/en/login and set it in the MCP server environment.",
+      "FITEXERCISEDB_API_KEY is not set. Start the 7-day trial at https://fitexercisedb.com/en/pricing to get a key, then set it in the MCP server environment.",
     );
   }
   const url = new URL(path, BASE);

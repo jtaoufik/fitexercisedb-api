@@ -18,7 +18,7 @@ You need an API key. A free key (100 requests per day, no card) is at https://fi
 
 Daily limits: Free 100, Starter 500, Pro 2,000, Scale unlimited.
 
-Languages: `en`, `fr`, `es`, `pt`, `zh`, `ja`. Filter values are English.
+Languages: `en`, `fr`, `es`, `pt`, `zh`, `ja`, `de`, `it`, `tr`, `ru`, `ar`, `ko`. Filter values are English.
 Results are the API's JSON. Errors come back as a tool error with a plain message: a missing key, a 401, a 429 burst limit (with the retry time), a 429 `quota-exceeded` (daily limit, resets at 00:00 UTC) and a 403 `plan-required` (which names the Pro plan and the upgrade link: `generate_workout` and `progressions` need Pro or Scale).
 
 ## Claude Desktop

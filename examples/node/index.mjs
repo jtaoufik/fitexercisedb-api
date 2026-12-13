@@ -3,7 +3,7 @@
 const BASE = "https://api.fitexercisedb.com";
 const KEY = process.env.FITEXERCISEDB_API_KEY;
 if (!KEY) {
-  console.error("Set FITEXERCISEDB_API_KEY first (free key: https://fitexercisedb.com/en/login).");
+  console.error("Set FITEXERCISEDB_API_KEY first (7-day trial: https://fitexercisedb.com/en/pricing).");
   process.exit(1);
 }
 

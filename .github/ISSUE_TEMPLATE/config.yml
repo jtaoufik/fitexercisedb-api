@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Docs, plans and pricing
+    url: https://fitexercisedb.com/en/docs
+    about: Read the docs first. Account, billing and data questions go through the website, not GitHub issues.
+  - name: Try the API without a key
+    url: https://fitexercisedb.com/en/docs#try-it
+    about: Look at the data shape before opening an issue.

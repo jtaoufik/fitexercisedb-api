@@ -1,0 +1,54 @@
+---
+title: Exercise API for fitness and workout apps
+description: FitExerciseDB is an exercise database API with 1,324 exercises in 12 languages, calories, workouts, programs and exercise GIFs. JavaScript and Python SDKs, an MCP server and starters.
+---
+
+# FitExerciseDB: exercise database API
+
+An exercise API and workout API for fitness apps: **1,324 exercises in 12 languages**, calorie estimates, curated workouts and programs, exercise GIFs. Also usable as a fitness API for trackers and coaching apps.
+
+[Start the 7-day trial](https://fitexercisedb.com/en/pricing) | [Docs](https://fitexercisedb.com/en/docs) | [Try without a key](https://fitexercisedb.com/en/docs#try-it) | [OpenAPI](https://fitexercisedb.com/openapi.json)
+
+## Ten-second start
+
+```bash
+# no key, no account (30 requests per visitor per day)
+curl "https://api.fitexercisedb.com/try/exercises/0001"
+
+# with a key from the 7-day Starter trial
+curl -H "Authorization: Bearer $FITEXERCISEDB_API_KEY" \
+  "https://api.fitexercisedb.com/v1/exercises/search?q=squat&lang=fr"
+```
+
+```bash
+npm install fitexercisedb      # JavaScript and TypeScript
+pip install fitexercisedb      # Python 3.9+
+npx -y fitexercisedb-mcp       # MCP server for Claude and Cursor
+```
+
+The packages work once published; until then use the folders in the [repository](https://github.com/jtaoufik/fitexercisedb-api).
+
+## What is in it
+
+- Exercise fields: body part, target and secondary muscles, equipment, difficulty, instructions, MET, calories per minute.
+- 12 languages with `?lang=`: en, fr, es, pt, zh, ja, de, it, tr, ru, ar, ko.
+- Workouts, multi-week programs, alternatives, related exercises, search and autocomplete.
+- Pro: workout generator, progressions, joint-load tags. Scale: body map, spoken cues, clean GIFs, unlimited requests.
+- Exercise GIFs from the API, or as files from the [marketplace](https://fitexercisedb.com/en/marketplace).
+
+## Plans
+
+There is no free plan. Every new account starts with a 7-day Starter trial (card required, cancel any time).
+
+| Plan | Price | Requests per day |
+|---|---|---|
+| Starter | $9/month | 500 |
+| Pro | $29/month | 2,000 |
+| Scale | $99/month | Unlimited |
+
+[Full pricing](https://fitexercisedb.com/en/pricing)
+
+## Code and licence
+
+- [JavaScript SDK](https://github.com/jtaoufik/fitexercisedb-api/tree/main/sdk/js), [Python SDK](https://github.com/jtaoufik/fitexercisedb-api/tree/main/sdk/python), [MCP server](https://github.com/jtaoufik/fitexercisedb-api/tree/main/mcp), [Next.js and Expo starters](https://github.com/jtaoufik/fitexercisedb-api/tree/main/starters).
+- The code is MIT. The exercise data and GIFs are proprietary and covered by the [FitExerciseDB terms](https://fitexercisedb.com/en/license).

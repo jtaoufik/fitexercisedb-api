@@ -6,7 +6,7 @@ Typed client for the [FitExerciseDB](https://fitexercisedb.com) exercise data AP
 npm install fitexercisedb
 ```
 
-You need an API key (free, no card): https://fitexercisedb.com/en/login. Use the client on a server. Never put the key in browser code.
+You need an API key (7-day Starter trial, card required): https://fitexercisedb.com/en/pricing. To look at the data first, use the keyless demo: https://fitexercisedb.com/en/docs#try-it. Use the client on a server. Never put the key in browser code.
 
 ## Use
 
@@ -97,7 +97,7 @@ Every method takes an optional last argument `{ lang?, signal? }`. After each re
 
 ## Data terms
 
-API data may be cached for up to 24 hours, not stored permanently, redistributed or used to train AI models: https://fitexercisedb.com/en/license. The GIF endpoint returns files with a watermark on Free, Starter and Pro; Scale gets clean files. The code of this package is MIT.
+API data may be cached for up to 24 hours, not stored permanently, redistributed or used to train AI models: https://fitexercisedb.com/en/license. The GIF endpoint returns files with a watermark on Starter and Pro; Scale gets clean files. The code of this package is MIT.
 
 ## Develop
 

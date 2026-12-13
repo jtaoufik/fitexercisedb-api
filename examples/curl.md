@@ -1,7 +1,7 @@
 # curl examples
 
 ```bash
-export FITEXERCISEDB_API_KEY="fed_live_..."   # free key: https://fitexercisedb.com/en/login
+export FITEXERCISEDB_API_KEY="fed_live_..."   # 7-day trial: https://fitexercisedb.com/en/pricing
 H="Authorization: Bearer $FITEXERCISEDB_API_KEY"
 API=https://api.fitexercisedb.com
 ```

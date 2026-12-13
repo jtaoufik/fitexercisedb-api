@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, TypedDict
 
-Lang = str  # en, fr, es, pt, zh, ja
+Lang = str  # en, fr, es, pt, zh, ja, de, it, tr, ru, ar, ko
 
 
 class Exercise(TypedDict, total=False):

@@ -13,7 +13,7 @@ npm install
 npm run dev                     # http://localhost:3000
 ```
 
-Get a free key (no card) at https://fitexercisedb.com/en/login. Without a key the pages show a setup notice and `npm run build` still works.
+Start the 7-day Starter trial (card required) at https://fitexercisedb.com/en/pricing; or try the keyless demo first at https://fitexercisedb.com/en/docs#try-it. Without a key the pages show a setup notice and `npm run build` still works.
 
 ## What is where
 
@@ -28,7 +28,7 @@ Get a free key (no card) at https://fitexercisedb.com/en/login. Without a key th
 
 ## Notes
 
-- Free, Starter and Pro GIFs carry a small fitexercisedb.com mark; Scale gets clean files. Daily limits: Free 100, Starter 500, Pro 2,000, Scale unlimited. One page view costs about 3 requests (list, body parts, equipment), so cache and filters matter on Free.
+- Starter and Pro GIFs carry a small fitexercisedb.com mark; Scale gets clean files. Daily limits: Starter 500, Pro 2,000, Scale unlimited. One page view costs about 3 requests (list, body parts, equipment), so cache and filters matter on Starter (500 a day).
 - Responses are cached for an hour (`revalidate: 3600`). The terms allow up to 24 hours and no permanent storage: https://fitexercisedb.com/en/license
 - You can swap `lib/fed.ts` for the [fitexercisedb](../../sdk/js) client once you install it.
 - Deploy: set `FITEXERCISEDB_API_KEY` in your host's server environment variables, not as a `NEXT_PUBLIC_` one.

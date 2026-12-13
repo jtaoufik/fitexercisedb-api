@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "FitExerciseDB API clients: SDKs, MCP server and starters"
+type: software
+authors:
+  - name: "FitExerciseDB"
+repository-code: "https://github.com/jtaoufik/fitexercisedb-api"
+url: "https://fitexercisedb.com"
+license: MIT
+abstract: "JavaScript and Python SDKs, an MCP server, starter apps and examples for the FitExerciseDB exercise database API. The exercise data served by the API is proprietary and is not covered by this licence."
+keywords:
+  - exercise api
+  - fitness api
+  - workout api
+  - mcp server

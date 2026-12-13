@@ -17,7 +17,7 @@ Never paste a token or one-time code into a file. Use the prompt or an environme
 ## 0. Before anything
 
 ```bash
-cd /Users/taoufikjabbari/Claude/apps/fitexercisedb-api
+cd fitexercisedb-api
 git status                       # clean, on the branch you mean to publish
 grep -rIn "fed_live_[A-Za-z0-9]\{20,\}" . --exclude-dir=node_modules --exclude-dir=.next --exclude-dir=.venv   # must print nothing
 ```
@@ -77,7 +77,7 @@ Put the token in the shell for that one command (`export PYPI_TOKEN=pypi-...`) a
 The work is on the local branch `refresh`. Nothing has been pushed.
 
 ```bash
-cd /Users/taoufikjabbari/Claude/apps/fitexercisedb-api
+cd fitexercisedb-api
 git push origin refresh          # then open a pull request into main, or:
 git checkout main && git merge --ff-only refresh && git push origin main
 ```
@@ -93,4 +93,4 @@ git push origin --tags
 
 - Add the npm and PyPI links to the repository About box and to https://fitexercisedb.com/en/docs.
 - The root README says "works once the packages are published". Once they are, delete those sentences in `README.md` and `mcp/README.md`.
-- The plan facts in these files (daily limits Free 100, Starter 500, Pro 2,000, Scale unlimited; generate, progressions and joint-tags on Pro) and the no-key `/try/` demo describe the next deploy of the API. Publish this branch after that deploy, not before.
+- The plan facts in these files (daily limits Starter 500, Pro 2,000, Scale unlimited; generate, progressions and joint-tags on Pro) and the no-key `/try/` demo describe the next deploy of the API. Publish this branch after that deploy, not before.

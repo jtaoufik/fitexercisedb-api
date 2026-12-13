@@ -1,4 +1,4 @@
-export type Lang = "en" | "fr" | "es" | "pt" | "zh" | "ja";
+export type Lang = "en" | "fr" | "es" | "pt" | "zh" | "ja" | "de" | "it" | "tr" | "ru" | "ar" | "ko";
 export type Tier = "free" | "starter" | "pro" | "scale";
 export type Level = "beginner" | "intermediate" | "advanced";
 

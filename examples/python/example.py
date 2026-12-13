@@ -8,7 +8,7 @@ import requests
 BASE = "https://api.fitexercisedb.com"
 KEY = os.environ.get("FITEXERCISEDB_API_KEY")
 if not KEY:
-    sys.exit("Set FITEXERCISEDB_API_KEY first (free key: https://fitexercisedb.com/en/login).")
+    sys.exit("Set FITEXERCISEDB_API_KEY first (7-day trial: https://fitexercisedb.com/en/pricing).")
 
 
 def api(path, **params):
