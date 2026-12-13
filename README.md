@@ -2,7 +2,7 @@
 
 <img src="./assets/banner.png" alt="FitExerciseDB, exercise database API" width="100%" />
 
-# FitExerciseDB: exercise API for fitness and workout apps
+# <img src="./assets/logo.svg" alt="" width="40" height="40" align="center" /> FitExerciseDB: exercise API for fitness and workout apps
 
 **An exercise database API with 1,324 exercises in 12 languages, calorie estimates, workouts, programs and exercise GIFs. Clients for JavaScript and Python, an MCP server for Claude and Cursor, and two starter apps.**
 
