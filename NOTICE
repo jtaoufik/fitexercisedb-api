@@ -1,0 +1,7 @@
+The MIT License in LICENSE covers the code in this repository only (SDKs,
+MCP server, examples and starters).
+
+It does not cover the FitExerciseDB exercise data returned by the API
+(exercises, translations, workouts, programs, cues) or any exercise GIF.
+Those are proprietary and covered by the FitExerciseDB terms:
+https://fitexercisedb.com/en/license
