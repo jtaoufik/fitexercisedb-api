@@ -10,10 +10,7 @@
 [![Docs](https://img.shields.io/badge/Docs-0d0d0d?style=for-the-badge)](https://fitexercisedb.com/en/docs)
 [![Try without a key](https://img.shields.io/badge/Try%20without%20a%20key-0d0d0d?style=for-the-badge)](https://fitexercisedb.com/en/docs#try-it)
 
-[![npm](https://img.shields.io/npm/v/fitexercisedb?label=npm&color=cb3837)](https://www.npmjs.com/package/fitexercisedb)
-[![PyPI](https://img.shields.io/pypi/v/fitexercisedb?label=PyPI&color=3775a9)](https://pypi.org/project/fitexercisedb/)
-[![MCP server](https://img.shields.io/npm/v/fitexercisedb-mcp?label=MCP%20server&color=0d0d0d)](https://www.npmjs.com/package/fitexercisedb-mcp)
-[![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-6ba539)](https://fitexercisedb.com/openapi.json)
+[![OpenAPI 3.0](https://img.shields.io/badge/OpenAPI-3.0-6ba539)](https://fitexercisedb.com/openapi.json)
 [![Languages: 12](https://img.shields.io/badge/languages-12-b8f01c?labelColor=0d0d0d)](#languages)
 [![License: MIT (code)](https://img.shields.io/github/license/jtaoufik/fitexercisedb-api?label=code%20license)](./LICENSE)
 [![Data: FitExerciseDB Terms](https://img.shields.io/badge/API%20data-FitExerciseDB%20Terms-0d0d0d)](https://fitexercisedb.com/en/license)
@@ -103,7 +100,7 @@ Prefer typed clients? See the [SDKs](#sdks). More runnable code: [examples/](./e
 | Body map | SVG with the worked muscles highlighted (Scale) |
 | Coaching cues | spoken cues as text and MP3, in 6 languages (Scale) |
 | GIFs | one animation per exercise from the API (small corner mark on Starter and Pro, clean on Scale), or buy the files on the marketplace |
-| Developer experience | bearer-token auth, `application/problem+json` errors, `X-RateLimit-*` headers, `_links` on every detail response, OpenAPI 3.1, `llms.txt` |
+| Developer experience | bearer-token auth, `application/problem+json` errors, `X-RateLimit-*` headers, `_links` on every detail response, OpenAPI 3.0, `llms.txt` |
 
 ## Example response
 
@@ -198,8 +195,8 @@ Typed clients with the same methods for every `/v1` endpoint, a `lang` option, t
 
 | Package | Folder | Install |
 |---|---|---|
-| JavaScript and TypeScript (ESM, no dependencies, `fetch`) | [sdk/js](./sdk/js) | `npm install fitexercisedb` |
-| Python 3.9+ (`httpx`, typed) | [sdk/python](./sdk/python) | `pip install fitexercisedb` |
+| JavaScript and TypeScript (ESM, no dependencies, `fetch`) | [sdk/js](./sdk/js) | copy [sdk/js](./sdk/js) (npm package coming soon) |
+| Python 3.9+ (`httpx`, typed) | [sdk/python](./sdk/python) | `pip install ./sdk/python` (PyPI package coming soon) |
 
 ```ts
 import { FitExerciseDB } from "fitexercisedb";
