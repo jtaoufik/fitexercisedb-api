@@ -1,11 +1,10 @@
 {
-  "openapi": "3.1.0",
+  "openapi": "3.0.3",
   "info": {
     "title": "FitExerciseDB API",
     "termsOfService": "https://fitexercisedb.com/en/legal/terms",
     "version": "1.0.0",
-    "summary": "Best-value exercise database REST API: 1,324 exercises, 6 languages, MET-based calorie estimation, curated workouts and multi-week programs.",
-    "description": "Paid REST API serving structured exercise metadata for fitness app developers. Bearer-token auth, USD pricing, free tier with 100 req/day and no card. Data-use terms: responses may be cached for up to 24 hours to speed up your app; storing them permanently, bundling them for offline use, redistributing them or keeping them after your plan ends is not allowed (https://fitexercisedb.com/en/legal/terms#api-data). See https://fitexercisedb.com/llms.txt for the LLM-oriented summary and https://fitexercisedb.com/llms-full.txt for the long-form reference.",
+    "description": "Best-value exercise database REST API: 1,324 exercises, 12 languages, MET-based calorie estimation, curated workouts and multi-week programs. Paid REST API serving structured exercise metadata for fitness app developers. Bearer-token auth, USD pricing, plans from $9/month with a 7-day Starter trial (card required). Data-use terms: responses may be cached for up to 24 hours to speed up your app; storing them permanently, bundling them for offline use, redistributing them or keeping them after your plan ends is not allowed (https://fitexercisedb.com/en/legal/terms#api-data). See https://fitexercisedb.com/llms.txt for the LLM-oriented summary and https://fitexercisedb.com/llms-full.txt for the long-form reference.",
     "contact": {
       "name": "FitExerciseDB",
       "url": "https://fitexercisedb.com"
@@ -50,6 +49,10 @@
     {
       "name": "Health",
       "description": "Liveness probe (no auth)"
+    },
+    {
+      "name": "Try (no key, rate limited)",
+      "description": "Public demo of the real API, no key and no account: same JSON as /v1. 30 requests per UTC day per visitor, 2 per second, at most 10 results per page. No GIFs, no Scale or Pro endpoints. Get a free key at https://fitexercisedb.com/en/login for the full API."
     }
   ],
   "paths": {
@@ -84,7 +87,8 @@
               }
             }
           }
-        }
+        },
+        "operationId": "getHealth"
       }
     },
     "/v1/exercises": {
@@ -92,7 +96,8 @@
         "tags": [
           "Exercises"
         ],
-        "summary": "List exercises (paginated, filterable)",
+        "summary": "List exercises (paginated or cursor, multi-value filters, sparse fields)",
+        "description": "Page mode (page, pageSize) is the default. Add cursor and/or limit for cursor pagination: the response then has nextCursor and hasNextPage instead of pagination.page. Filters accept comma-separated lists (OR within a field, AND across fields), case-insensitive.",
         "parameters": [
           {
             "$ref": "#/components/parameters/Page"
@@ -101,9 +106,27 @@
             "$ref": "#/components/parameters/PageSize"
           },
           {
+            "name": "cursor",
+            "in": "query",
+            "description": "Opaque cursor from nextCursor of the previous page. Empty value starts at the first exercise. Switches on cursor pagination.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Page size in cursor mode, 1-100 (default 50).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
             "name": "bodyPart",
             "in": "query",
-            "description": "Filter by body part (e.g. Chest, Back, Waist)",
+            "description": "Body part(s), comma-separated, e.g. Chest,Back",
             "schema": {
               "type": "string"
             }
@@ -111,7 +134,7 @@
           {
             "name": "target",
             "in": "query",
-            "description": "Filter by target muscle (e.g. Pectorals, Quads)",
+            "description": "Target muscle(s), comma-separated, e.g. Pectorals,Quads",
             "schema": {
               "type": "string"
             }
@@ -119,10 +142,61 @@
           {
             "name": "equipment",
             "in": "query",
-            "description": "Filter by equipment (e.g. Body Weight, Dumbbell)",
+            "description": "Equipment, comma-separated, e.g. Dumbbell,Body Weight",
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "secondaryMuscle",
+            "in": "query",
+            "description": "Secondary muscle(s), comma-separated (alias: secondary)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "difficulty",
+            "in": "query",
+            "description": "beginner, intermediate, advanced (comma-separated)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "description": "strength, cardio, flexibility, balance, plyometric (comma-separated)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mechanic",
+            "in": "query",
+            "description": "compound, isolation (comma-separated)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "force",
+            "in": "query",
+            "description": "push, pull, static, carry (comma-separated)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "description": "Case-insensitive substring of the exercise name, in any language",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Fields"
           },
           {
             "$ref": "#/components/parameters/Lang"
@@ -152,7 +226,8 @@
           "429": {
             "$ref": "#/components/responses/RateLimited"
           }
-        }
+        },
+        "operationId": "getExercises"
       }
     },
     "/v1/exercises/{id}": {
@@ -207,7 +282,8 @@
           "429": {
             "$ref": "#/components/responses/RateLimited"
           }
-        }
+        },
+        "operationId": "getExercisesById"
       }
     },
     "/v1/exercises/search": {
@@ -215,7 +291,8 @@
         "tags": [
           "Exercises"
         ],
-        "summary": "Full-text search across name, target, equipment",
+        "summary": "Search across name, target, equipment; typo-tolerant and multilingual when full-text finds little",
+        "description": "Exact full-text matches rank first. When fewer than 5 exact matches exist, near matches (typos, other languages) are added using trigram similarity on the English and translated names. The response carries search.mode (fulltext or fuzzy) and the threshold used.",
         "parameters": [
           {
             "name": "q",
@@ -225,6 +302,20 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "threshold",
+            "in": "query",
+            "description": "Minimum similarity 0 to 1 for near matches (default 0.3). Higher is stricter.",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.3
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Fields"
           },
           {
             "$ref": "#/components/parameters/Page"
@@ -263,7 +354,8 @@
           "429": {
             "$ref": "#/components/responses/RateLimited"
           }
-        }
+        },
+        "operationId": "getExercisesSearch"
       }
     },
     "/v1/exercises/{id}/gif": {
@@ -292,7 +384,8 @@
           "404": {
             "description": "No GIF for this exercise"
           }
-        }
+        },
+        "operationId": "getExercisesByIdGif"
       }
     },
     "/v1/exercises/{id}/related": {
@@ -344,7 +437,8 @@
           "429": {
             "$ref": "#/components/responses/RateLimited"
           }
-        }
+        },
+        "operationId": "getExercisesByIdRelated"
       }
     },
     "/v1/exercises/{id}/alternatives": {
@@ -352,7 +446,7 @@
         "tags": [
           "Exercises"
         ],
-        "summary": "Up to 10 swaps: same target muscle, different equipment (bodyweight and home equipment first)",
+        "summary": "Up to 10 swaps: same target muscle, different equipment (bodyweight and home equipment first). Each has a score (0 to 1) and a reason.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ExerciseId"
@@ -396,7 +490,8 @@
           "429": {
             "$ref": "#/components/responses/RateLimited"
           }
-        }
+        },
+        "operationId": "getExercisesByIdAlternatives"
       }
     },
     "/v1/workouts/generate": {
@@ -405,7 +500,7 @@
           "Pro plan"
         ],
         "summary": "Generate a complete workout: warm-up, main sets, cool-down",
-        "description": "Pro plan ($29/month) and Scale ($99/month). Other plans get 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
+        "description": "Pro plan ($29/month) and Scale plan ($99/month) only. Free and Starter get 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
         "parameters": [
           {
             "name": "goal",
@@ -538,7 +633,8 @@
           "429": {
             "$ref": "#/components/responses/RateLimited"
           }
-        }
+        },
+        "operationId": "getWorkoutsGenerate"
       }
     },
     "/v1/exercises/{id}/progressions": {
@@ -547,7 +643,7 @@
           "Pro plan"
         ],
         "summary": "Up to 3 easier and 3 harder variations of the same movement",
-        "description": "Pro plan ($29/month) and Scale ($99/month). Other plans get 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
+        "description": "Pro plan ($29/month) and Scale plan ($99/month) only. Free and Starter get 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ExerciseId"
@@ -600,7 +696,8 @@
           "429": {
             "$ref": "#/components/responses/RateLimited"
           }
-        }
+        },
+        "operationId": "getExercisesByIdProgressions"
       }
     },
     "/v1/exercises/{id}/joint-tags": {
@@ -609,7 +706,7 @@
           "Pro plan"
         ],
         "summary": "Joint-load tags: impact, knee, shoulder and lower-back load, floor work, apartment-friendly",
-        "description": "Pro plan ($29/month) and Scale ($99/month). Other plans get 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
+        "description": "Pro plan ($29/month) and Scale plan ($99/month) only. Free and Starter get 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ExerciseId"
@@ -659,7 +756,8 @@
           "429": {
             "$ref": "#/components/responses/RateLimited"
           }
-        }
+        },
+        "operationId": "getExercisesByIdJointTags"
       }
     },
     "/v1/exercises/{id}/cues": {
@@ -667,7 +765,7 @@
         "tags": [
           "Scale plan"
         ],
-        "summary": "4 spoken coaching cues (text + MP3), 6 languages",
+        "summary": "4 spoken coaching cues (text + MP3), 6 languages (other languages fall back to English)",
         "description": "Scale plan ($99/month) only. Other plans get 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
         "parameters": [
           {
@@ -721,7 +819,8 @@
           "429": {
             "$ref": "#/components/responses/RateLimited"
           }
-        }
+        },
+        "operationId": "getExercisesByIdCues"
       }
     },
     "/v1/cues/{cueId}.mp3": {
@@ -747,7 +846,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "en, fr, es, pt, ja, zh"
+            "description": "en, fr, es, pt, ja, zh, de, it, tr, ru, ar, ko"
           }
         ],
         "responses": {
@@ -788,7 +887,8 @@
           "429": {
             "$ref": "#/components/responses/RateLimited"
           }
-        }
+        },
+        "operationId": "getCuesByCueIdMp3"
       }
     },
     "/v1/exercises/{id}/bodymap.svg": {
@@ -890,7 +990,8 @@
           "429": {
             "$ref": "#/components/responses/RateLimited"
           }
-        }
+        },
+        "operationId": "getExercisesByIdBodymapSvg"
       }
     },
     "/v1/bodymap.svg": {
@@ -1007,7 +1108,8 @@
           "429": {
             "$ref": "#/components/responses/RateLimited"
           }
-        }
+        },
+        "operationId": "getBodymapSvg"
       }
     },
     "/v1/bodymap/regions": {
@@ -1062,7 +1164,8 @@
           "429": {
             "$ref": "#/components/responses/RateLimited"
           }
-        }
+        },
+        "operationId": "getBodymapRegions"
       }
     },
     "/v1/exercises/{id}/calories": {
@@ -1163,7 +1266,8 @@
           "429": {
             "$ref": "#/components/responses/RateLimited"
           }
-        }
+        },
+        "operationId": "getExercisesByIdCalories"
       }
     },
     "/v1/random": {
@@ -1201,7 +1305,8 @@
           "429": {
             "$ref": "#/components/responses/RateLimited"
           }
-        }
+        },
+        "operationId": "getRandom"
       }
     },
     "/v1/popular": {
@@ -1247,7 +1352,8 @@
           "429": {
             "$ref": "#/components/responses/RateLimited"
           }
-        }
+        },
+        "operationId": "getPopular"
       }
     },
     "/v1/workouts": {
@@ -1344,7 +1450,8 @@
           "429": {
             "$ref": "#/components/responses/RateLimited"
           }
-        }
+        },
+        "operationId": "getWorkouts"
       }
     },
     "/v1/workouts/{id}": {
@@ -1393,7 +1500,8 @@
           "429": {
             "$ref": "#/components/responses/RateLimited"
           }
-        }
+        },
+        "operationId": "getWorkoutsById"
       }
     },
     "/v1/programs": {
@@ -1470,7 +1578,8 @@
           "429": {
             "$ref": "#/components/responses/RateLimited"
           }
-        }
+        },
+        "operationId": "getPrograms"
       }
     },
     "/v1/programs/{id}": {
@@ -1519,7 +1628,258 @@
           "429": {
             "$ref": "#/components/responses/RateLimited"
           }
-        }
+        },
+        "operationId": "getProgramsById"
+      }
+    },
+    "/v1/suggest": {
+      "get": {
+        "tags": [
+          "Exercises"
+        ],
+        "summary": "Autocomplete: exercise names matching a prefix, a word or a typo, in any language (max 10)",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "What the user has typed so far",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "1-10 (default 8; larger values are capped at 10)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "default": 8
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Lang"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Suggestions, best first. name and bodyPart are localized to lang.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "bodyPart": {
+                                "type": "string"
+                              },
+                              "score": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "operationId": "getSuggest"
+      }
+    },
+    "/v1/muscles": {
+      "get": {
+        "tags": [
+          "Taxonomies"
+        ],
+        "summary": "Muscles with exercise counts (as primary target and as secondary) and the body-map regions they light",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Lang"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "id is the lower-case English name accepted by the target and secondaryMuscle filters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "primaryCount": {
+                                "type": "integer"
+                              },
+                              "secondaryCount": {
+                                "type": "integer"
+                              },
+                              "regions": {
+                                "type": "array",
+                                "items": {
+                                  "$ref": "#/components/schemas/Region"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "operationId": "getMuscles"
+      }
+    },
+    "/v1/exercisetypes": {
+      "get": {
+        "tags": [
+          "Taxonomies"
+        ],
+        "summary": "Exercise types with counts: category, mechanic, force and difficulty",
+        "responses": {
+          "200": {
+            "description": "Ids are language-neutral and are the values accepted by the matching filters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "category": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "count": {
+                                    "type": "integer"
+                                  }
+                                }
+                              }
+                            },
+                            "mechanic": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "count": {
+                                    "type": "integer"
+                                  }
+                                }
+                              }
+                            },
+                            "force": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "count": {
+                                    "type": "integer"
+                                  }
+                                }
+                              }
+                            },
+                            "difficulty": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "count": {
+                                    "type": "integer"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "operationId": "getExercisetypes"
       }
     },
     "/v1/bodyparts": {
@@ -1562,7 +1922,8 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           }
-        }
+        },
+        "operationId": "getBodyparts"
       }
     },
     "/v1/equipment": {
@@ -1605,7 +1966,8 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           }
-        }
+        },
+        "operationId": "getEquipment"
       }
     },
     "/v1/targets": {
@@ -1648,7 +2010,304 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           }
-        }
+        },
+        "operationId": "getTargets"
+      }
+    },
+    "/try/exercises": {
+      "get": {
+        "tags": [
+          "Try (no key, rate limited)"
+        ],
+        "summary": "Try: list exercises (no key, max 10 per page)",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "1 to 10 (default 10)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "default": 10
+            }
+          },
+          {
+            "name": "bodyPart",
+            "in": "query",
+            "description": "Filter by body part",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "target",
+            "in": "query",
+            "description": "Filter by target muscle",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "equipment",
+            "in": "query",
+            "description": "Filter by equipment",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Lang"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Same shape as the /v1 endpoint. Header X-Try-Remaining: demo requests left today.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ExerciseListResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "operationId": "getTryExercises"
+      }
+    },
+    "/try/exercises/search": {
+      "get": {
+        "tags": [
+          "Try (no key, rate limited)"
+        ],
+        "summary": "Try: search exercises (no key, max 10 per page)",
+        "security": [],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "Search text",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Lang"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Same shape as the /v1 endpoint. Header X-Try-Remaining: demo requests left today.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ExerciseListResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "operationId": "getTryExercisesSearch"
+      }
+    },
+    "/try/exercises/{id}": {
+      "get": {
+        "tags": [
+          "Try (no key, rate limited)"
+        ],
+        "summary": "Try: get one exercise (no key)",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ExerciseId"
+          },
+          {
+            "$ref": "#/components/parameters/Lang"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Same shape as the /v1 endpoint. Header X-Try-Remaining: demo requests left today.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ExerciseWithLinks"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "operationId": "getTryExercisesById"
+      }
+    },
+    "/try/bodyparts": {
+      "get": {
+        "tags": [
+          "Try (no key, rate limited)"
+        ],
+        "summary": "Try: list body parts (no key)",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Lang"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Same shape as the /v1 endpoint. Header X-Try-Remaining: demo requests left today.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "operationId": "getTryBodyparts"
+      }
+    },
+    "/try/equipment": {
+      "get": {
+        "tags": [
+          "Try (no key, rate limited)"
+        ],
+        "summary": "Try: list equipment (no key)",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Lang"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Same shape as the /v1 endpoint. Header X-Try-Remaining: demo requests left today.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "operationId": "getTryEquipment"
+      }
+    },
+    "/try/targets": {
+      "get": {
+        "tags": [
+          "Try (no key, rate limited)"
+        ],
+        "summary": "Try: list target muscles (no key)",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Lang"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Same shape as the /v1 endpoint. Header X-Try-Remaining: demo requests left today.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseEnvelope"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "operationId": "getTryTargets"
       }
     },
     "/v1/me": {
@@ -1688,12 +2347,17 @@
                           "example": 47
                         },
                         "quotaLimit": {
-                          "type": [
-                            "integer",
-                            "null"
-                          ],
-                          "example": 100,
+                          "type": "integer",
+                          "nullable": true,
+                          "example": 500,
                           "description": "Requests allowed per UTC day. null means unlimited (Scale tier)."
+                        },
+                        "quotaPeriod": {
+                          "type": "string",
+                          "enum": [
+                            "day"
+                          ],
+                          "description": "Quota window"
                         },
                         "resetAt": {
                           "type": "string",
@@ -1713,7 +2377,8 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           }
-        }
+        },
+        "operationId": "getMe"
       }
     }
   },
@@ -1759,10 +2424,18 @@
           "default": 50
         }
       },
+      "Fields": {
+        "name": "fields",
+        "in": "query",
+        "description": "Comma-separated fields to return (id is always included), e.g. name,target,gifUrls. Unknown fields return 400.",
+        "schema": {
+          "type": "string"
+        }
+      },
       "Lang": {
         "name": "lang",
         "in": "query",
-        "description": "Response language. en · fr · es · pt · zh · ja. Falls back to Accept-Language header, then English.",
+        "description": "Response language. en · fr · es · pt · zh · ja · de · it · tr · ru · ar · ko. Falls back to Accept-Language header, then English.",
         "schema": {
           "type": "string",
           "enum": [
@@ -1771,7 +2444,13 @@
             "es",
             "pt",
             "zh",
-            "ja"
+            "ja",
+            "de",
+            "it",
+            "tr",
+            "ru",
+            "ar",
+            "ko"
           ]
         }
       }
@@ -1876,8 +2555,43 @@
               "es",
               "pt",
               "zh",
-              "ja"
+              "ja",
+              "de",
+              "it",
+              "tr",
+              "ru",
+              "ar",
+              "ko"
             ]
+          },
+          "movementType": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "compound",
+              "isolation"
+            ],
+            "description": "Same value as mechanic, as a top-level field"
+          },
+          "gifUrls": {
+            "type": "object",
+            "description": "GIF URL by resolution. Only the 360 px file is served by the API.",
+            "properties": {
+              "360": {
+                "type": "string",
+                "example": "/v1/exercises/0001/gif"
+              }
+            }
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Only on /alternatives items: similarity of the swap"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Only on /alternatives items: why it was suggested"
           }
         }
       },
@@ -2225,6 +2939,31 @@
           },
           "pagination": {
             "$ref": "#/components/schemas/Pagination"
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Cursor mode only: pass as cursor for the next page; null on the last page"
+          },
+          "hasNextPage": {
+            "type": "boolean",
+            "description": "Cursor mode only"
+          },
+          "search": {
+            "type": "object",
+            "description": "Search only",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "fulltext",
+                  "fuzzy"
+                ]
+              },
+              "threshold": {
+                "type": "number"
+              }
+            }
           }
         }
       },
