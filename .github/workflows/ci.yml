@@ -27,7 +27,8 @@ jobs:
       - run: npm run build
 
   python-sdk:
-    runs-on: ubuntu-latest
+    # setup-python provides 3.9 builds on 24.04.
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: sdk/python
