@@ -45,7 +45,7 @@ There is no free plan. Every new account starts with a 7-day Starter trial (card
 
 The trial allows 100 results a day, 20 per page and 50 media downloads a day at 360 px. A list of 20 consumes 20 results. Minute limits are 30 in trial, 60 on Starter, 300 on Pro and 1,200 on Scale. See the [API overview](https://fitexercisedb.com/en/exercise-api).
 
-Exercise overviews cover all 12 locales. Names and steps can fall back to English for fr, es, pt, ja and zh.
+All 1,324 exercises have names, step-by-step instructions and overviews in all 12 languages. Workout and program titles, descriptions and schedules use the same language preference.
 
 | Plan | Price | Results per day |
 |---|---|---|

@@ -4,7 +4,7 @@
     "title": "FitExerciseDB API",
     "termsOfService": "https://fitexercisedb.com/en/legal/terms",
     "version": "1.0.0",
-    "description": "Exercise database REST API: 1,324 exercises, 12 languages, MET-based calorie estimation, curated workouts and multi-week programs. Paid REST API serving structured exercise metadata for fitness app developers. Bearer-token auth, USD pricing, plans from $9/month with a 7-day Starter trial (card required). The trial allows 100 results/day and 20 per page. Each exercise returned counts. Names and instructions can fall back to English in fr, es, pt, ja and zh. Data-use terms: responses may be cached for up to 24 hours to speed up your app; storing them permanently, bundling them for offline use, redistributing them or keeping them after your plan ends is not allowed (https://fitexercisedb.com/en/legal/terms#api-data). See https://fitexercisedb.com/llms.txt for the LLM-oriented summary and https://fitexercisedb.com/llms-full.txt for the long-form reference.",
+    "description": "Exercise database REST API: 1,324 exercises, 12 languages, MET-based calorie estimation, curated workouts and multi-week programs. Paid REST API serving structured exercise metadata for fitness app developers. Bearer-token auth, USD pricing, plans from $9/month with a 7-day Starter trial (card required). The trial allows 100 results/day and 20 per page. Each exercise returned counts. All 1,324 exercises have names, step-by-step instructions and overviews in all 12 languages. Workout and program titles, descriptions and schedules use the same language preference. Data-use terms: responses may be cached for up to 24 hours to speed up your app; storing them permanently, bundling them for offline use, redistributing them or keeping them after your plan ends is not allowed (https://fitexercisedb.com/en/legal/terms#api-data). See https://fitexercisedb.com/llms.txt for the LLM-oriented summary and https://fitexercisedb.com/llms-full.txt for the long-form reference.",
     "contact": {
       "name": "FitExerciseDB",
       "url": "https://fitexercisedb.com"
@@ -1416,6 +1416,7 @@
           "Workouts"
         ],
         "summary": "List curated workouts (paginated, filterable)",
+        "description": "Use lang or Accept-Language to localize names, descriptions, notes and nested labels. IDs, slugs, filter inputs and enum values remain unchanged.",
         "parameters": [
           {
             "$ref": "#/components/parameters/Page"
@@ -1514,6 +1515,7 @@
           "Workouts"
         ],
         "summary": "Workout with embedded exercise list",
+        "description": "Use lang or Accept-Language to localize names, descriptions, notes and nested labels. IDs, slugs, filter inputs and enum values remain unchanged.",
         "parameters": [
           {
             "name": "id",
@@ -1564,6 +1566,7 @@
           "Programs"
         ],
         "summary": "List multi-week programs (paginated, filterable)",
+        "description": "Use lang or Accept-Language to localize names, descriptions, notes and nested labels. IDs, slugs, filter inputs and enum values remain unchanged.",
         "parameters": [
           {
             "$ref": "#/components/parameters/Page"
@@ -1642,6 +1645,7 @@
           "Programs"
         ],
         "summary": "Program with embedded week × day schedule",
+        "description": "Use lang or Accept-Language to localize names, descriptions, notes and nested labels. IDs, slugs, filter inputs and enum values remain unchanged.",
         "parameters": [
           {
             "name": "id",
