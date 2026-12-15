@@ -213,3 +213,11 @@ describe("retry", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
+
+it("fetches a WebP image at the requested size", async () => {
+  const {client, fetchMock} = make([new Response("webp", {headers: {"content-type": "image/webp"}})]);
+  const result = await client.image("0549", 720);
+  expect(urlOf(fetchMock).pathname).toBe("/v1/exercises/0549/image");
+  expect(urlOf(fetchMock).searchParams.get("size")).toBe("720");
+  expect(result.contentType).toBe("image/webp");
+});

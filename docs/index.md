@@ -21,12 +21,15 @@ curl -H "Authorization: Bearer $FITEXERCISEDB_API_KEY" \
 ```
 
 ```bash
-npm install fitexercisedb      # JavaScript and TypeScript
-pip install fitexercisedb      # Python 3.9+
-npx -y fitexercisedb-mcp       # MCP server for Claude and Cursor
+git clone https://github.com/jtaoufik/fitexercisedb-api.git
+(cd fitexercisedb-api/sdk/js && npm ci && npm run build)
+npm install ./fitexercisedb-api/sdk/js      # JavaScript and TypeScript
+python -m pip install "git+https://github.com/jtaoufik/fitexercisedb-api.git#subdirectory=sdk/python"      # Python 3.9+
+(cd fitexercisedb-api/mcp && npm ci && npm run build)
+node fitexercisedb-api/mcp/dist/index.js  # requires FITEXERCISEDB_API_KEY
 ```
 
-The packages work once published; until then use the folders in the [repository](https://github.com/jtaoufik/fitexercisedb-api).
+Source builds use the folders in the [repository](https://github.com/jtaoufik/fitexercisedb-api).
 
 ## What is in it
 
@@ -40,7 +43,11 @@ The packages work once published; until then use the folders in the [repository]
 
 There is no free plan. Every new account starts with a 7-day Starter trial (card required, cancel any time).
 
-| Plan | Price | Requests per day |
+The trial allows 100 results a day, 20 per page and 50 media downloads a day at 360 px. A list of 20 consumes 20 results. Minute limits are 30 in trial, 60 on Starter, 300 on Pro and 1,200 on Scale. See the [API overview](https://fitexercisedb.com/en/exercise-api).
+
+Exercise overviews cover all 12 locales. Names and steps can fall back to English for fr, es, pt, ja and zh.
+
+| Plan | Price | Results per day |
 |---|---|---|
 | Starter | $9/month | 500 |
 | Pro | $29/month | 2,000 |

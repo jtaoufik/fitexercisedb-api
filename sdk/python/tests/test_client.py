@@ -211,3 +211,13 @@ def test_max_retries_zero():
     with pytest.raises(RateLimitedError):
         c.me()
     assert len(reqs) == 1
+
+
+def test_webp_default_size_and_validation():
+    client, requests, _ = make([httpx.Response(200, content=b"img", headers={"content-type": "image/webp"})])
+    assert client.image("0549").data == b"img"
+    assert requests[0].url.path == "/v1/exercises/0549/image"
+    assert requests[0].url.params["size"] == "360"
+    with pytest.raises(ValueError):
+        client.image("0549", size=500)
+    assert len(requests) == 1

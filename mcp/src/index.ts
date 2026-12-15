@@ -5,7 +5,7 @@ import { z } from "zod";
 
 const BASE = process.env.FITEXERCISEDB_API_URL ?? "https://api.fitexercisedb.com";
 const LANGS = ["en", "fr", "es", "pt", "zh", "ja", "de", "it", "tr", "ru", "ar", "ko"] as const;
-const lang = z.enum(LANGS).optional().describe("Response language: en, fr, es, pt, zh or ja. Default en.");
+const lang = z.enum(LANGS).optional().describe(`Response locale (${LANGS.join(", ")}). Default en. Missing translations fall back to English.`);
 
 type ToolResult = { content: { type: "text"; text: string }[]; isError?: boolean };
 
@@ -59,7 +59,7 @@ async function call(
   if (res.status === 401) return fail("The API key is missing or invalid (401). Check FITEXERCISEDB_API_KEY.", { status: 401 });
   if (res.status === 429 && type.endsWith("/quota-exceeded")) {
     return fail(
-      `Daily request limit reached (429). It resets at 00:00 UTC${res.headers.get("retry-after") ? ` (in ${res.headers.get("retry-after")} seconds)` : ""}. Do not retry before then.`,
+      `Daily result limit reached (429). It resets at 00:00 UTC${res.headers.get("retry-after") ? ` (in ${res.headers.get("retry-after")} seconds)` : ""}. Do not retry before then.`,
       { status: 429, code: "quota-exceeded" },
     );
   }
@@ -84,7 +84,7 @@ server.registerTool(
       q: z.string().min(1).describe("Search text, for example 'squat' or 'dumbbell shoulder'."),
       lang,
       page: z.number().int().min(1).optional().describe("Page number, default 1."),
-      pageSize: z.number().int().min(1).max(100).optional().describe("Results per page, max 100, default 50."),
+      pageSize: z.number().int().min(1).max(100).optional().describe("Results per page. Each item uses one result. Trial maximum 20, paid maximum 100."),
     },
   },
   async ({ q, lang, page, pageSize }) => call("/v1/exercises/search", { q, lang, page, pageSize }),
@@ -117,7 +117,7 @@ server.registerTool(
       equipment: z.string().optional().describe("English equipment, for example 'body weight'."),
       lang,
       page: z.number().int().min(1).optional().describe("Page number, default 1."),
-      pageSize: z.number().int().min(1).max(100).optional().describe("Results per page, max 100, default 50."),
+      pageSize: z.number().int().min(1).max(100).optional().describe("Results per page. Each item uses one result. Trial maximum 20, paid maximum 100."),
     },
   },
   async ({ bodyPart, target, equipment, lang, page, pageSize }) =>

@@ -4,7 +4,7 @@
     "title": "FitExerciseDB API",
     "termsOfService": "https://fitexercisedb.com/en/legal/terms",
     "version": "1.0.0",
-    "description": "Best-value exercise database REST API: 1,324 exercises, 12 languages, MET-based calorie estimation, curated workouts and multi-week programs. Paid REST API serving structured exercise metadata for fitness app developers. Bearer-token auth, USD pricing, plans from $9/month with a 7-day Starter trial (card required). Data-use terms: responses may be cached for up to 24 hours to speed up your app; storing them permanently, bundling them for offline use, redistributing them or keeping them after your plan ends is not allowed (https://fitexercisedb.com/en/legal/terms#api-data). See https://fitexercisedb.com/llms.txt for the LLM-oriented summary and https://fitexercisedb.com/llms-full.txt for the long-form reference.",
+    "description": "Exercise database REST API: 1,324 exercises, 12 languages, MET-based calorie estimation, curated workouts and multi-week programs. Paid REST API serving structured exercise metadata for fitness app developers. Bearer-token auth, USD pricing, plans from $9/month with a 7-day Starter trial (card required). The trial allows 100 results/day and 20 per page. Each exercise returned counts. Names and instructions can fall back to English in fr, es, pt, ja and zh. Data-use terms: responses may be cached for up to 24 hours to speed up your app; storing them permanently, bundling them for offline use, redistributing them or keeping them after your plan ends is not allowed (https://fitexercisedb.com/en/legal/terms#api-data). See https://fitexercisedb.com/llms.txt for the LLM-oriented summary and https://fitexercisedb.com/llms-full.txt for the long-form reference.",
     "contact": {
       "name": "FitExerciseDB",
       "url": "https://fitexercisedb.com"
@@ -363,7 +363,7 @@
         "tags": [
           "Exercises"
         ],
-        "summary": "Animated GIF of the exercise. Free, Starter and Pro: small fitexercisedb.com marks in the top-left and bottom-right corners. Scale: clean file. Cache up to 24 h; do not store.",
+        "summary": "Animated GIF of the exercise. Starter and Pro: small fitexercisedb.com marks in the top-left and bottom-right corners. Scale: clean file. Cache up to 24 h; do not store.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ExerciseId"
@@ -371,7 +371,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The GIF. Header X-Watermark is `corner` (Free, Starter, Pro) or `none` (Scale).",
+            "description": "The GIF. Header X-Watermark is `corner` (Starter, Pro) or `none` (Scale).",
             "content": {
               "image/gif": {
                 "schema": {
@@ -386,6 +386,60 @@
           }
         },
         "operationId": "getExercisesByIdGif"
+      }
+    },
+    "/v1/exercises/{id}/image": {
+      "get": {
+        "tags": [
+          "Exercises"
+        ],
+        "summary": "Still image (first frame of the exercise GIF) as WebP. Starter and Pro: small fitexercisedb.com marks in two corners. Scale: clean file. Cache up to 24 h; do not store.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ExerciseId"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "description": "Width in px: 360 (default), 720 or 1080. 720 and 1080 come from the HD files and are never upscaled.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "360",
+                "720",
+                "1080"
+              ],
+              "default": "360"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The WebP image. Header X-Watermark is `corner` (Starter, Pro) or `none` (Scale).",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "No image of this size for this exercise"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "operationId": "getExercisesByIdImage"
       }
     },
     "/v1/exercises/{id}/related": {
@@ -500,7 +554,7 @@
           "Pro plan"
         ],
         "summary": "Generate a complete workout: warm-up, main sets, cool-down",
-        "description": "Pro plan ($29/month) and Scale plan ($99/month) only. Free and Starter get 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
+        "description": "Pro plan ($29/month) and Scale plan ($99/month) only. Starter returns 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
         "parameters": [
           {
             "name": "goal",
@@ -643,7 +697,7 @@
           "Pro plan"
         ],
         "summary": "Up to 3 easier and 3 harder variations of the same movement",
-        "description": "Pro plan ($29/month) and Scale plan ($99/month) only. Free and Starter get 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
+        "description": "Pro plan ($29/month) and Scale plan ($99/month) only. Starter returns 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ExerciseId"
@@ -706,7 +760,7 @@
           "Pro plan"
         ],
         "summary": "Joint-load tags: impact, knee, shoulder and lower-back load, floor work, apartment-friendly",
-        "description": "Pro plan ($29/month) and Scale plan ($99/month) only. Free and Starter get 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
+        "description": "Pro plan ($29/month) and Scale plan ($99/month) only. Starter returns 403 with type https://fitexercisedb.com/errors/plan-required. Rule-based data: computed from each exercise's own fields; guidance for developers, not medical advice.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ExerciseId"
@@ -2344,7 +2398,8 @@
                         },
                         "quotaUsed": {
                           "type": "integer",
-                          "example": 47
+                          "example": 47,
+                          "description": "Results used today. Every exercise returned counts as one result: a page of 20 uses 20."
                         },
                         "quotaLimit": {
                           "type": "integer",
@@ -2427,7 +2482,7 @@
       "Fields": {
         "name": "fields",
         "in": "query",
-        "description": "Comma-separated fields to return (id is always included), e.g. name,target,gifUrls. Unknown fields return 400.",
+        "description": "Comma-separated fields to return (id is always included), e.g. name,target,gifUrls. The content fields (overview, tips, commonMistakes, variations, keywords) are returned by list and search only when named here. Unknown fields return 400.",
         "schema": {
           "type": "string"
         }
@@ -2582,6 +2637,93 @@
                 "example": "/v1/exercises/0001/gif"
               }
             }
+          },
+          "imageUrls": {
+            "type": "object",
+            "description": "Still image URL by size (GET /v1/exercises/{id}/image). A size without a source file answers 404.",
+            "properties": {
+              "360": {
+                "type": "string",
+                "example": "/v1/exercises/0001/image?size=360"
+              },
+              "720": {
+                "type": "string"
+              },
+              "1080": {
+                "type": "string"
+              }
+            }
+          },
+          "overview": {
+            "type": "string",
+            "description": "Short description of the exercise, in the requested language (English fallback). Omitted when no content is written yet. In list and search responses only when named in `fields`.",
+            "example": "The 3/4 sit-up is a bodyweight abdominal exercise performed on a mat, where you curl your torso up about three quarters of the way to upright and lower back under control. It mainly trains the rectus abdominis, with the hip flexors assisting. Because the range stops before you are fully vertical, it keeps tension on the abs and suits beginners who want a simple core move that needs no equipment."
+          },
+          "tips": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "3 execution tips. Same rules as `overview`.",
+            "example": [
+              "Tuck your chin slightly and lift your head and shoulders first so the curl starts in your midsection.",
+              "Exhale as you rise and stop before your back is vertical to keep tension on your abs.",
+              "Lower for about two seconds, one vertebra at a time, instead of dropping back."
+            ]
+          },
+          "commonMistakes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "3 common mistakes. Same rules as `overview`.",
+            "example": [
+              "Pulling on your neck with your hands: rest your fingertips by your temples or cross your arms over your chest.",
+              "Swinging up with momentum: slow the rise and pause briefly at the top.",
+              "Letting your heels lift or your feet slide: plant your heels, or anchor your feet only if you must."
+            ]
+          },
+          "variations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "how": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "2 or 3 variations. Same rules as `overview`.",
+            "example": [
+              {
+                "name": "Full sit-up",
+                "how": "Rise all the way to upright once you can control the 3/4 range."
+              },
+              {
+                "name": "Crunch",
+                "how": "Shortens the range to focus on the upper abs with less hip flexor help."
+              },
+              {
+                "name": "Weighted sit-up",
+                "how": "Hold a plate against your chest to add resistance."
+              }
+            ]
+          },
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "8 to 10 search keywords. Same rules as `overview`.",
+            "example": [
+              "3/4 sit up",
+              "three quarter sit up",
+              "sit up exercise for abs",
+              "bodyweight ab exercise"
+            ]
           },
           "score": {
             "type": "number",

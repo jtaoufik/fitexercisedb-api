@@ -170,6 +170,12 @@ class FitExerciseDB:
         """The exercise GIF. Cache up to 24 hours, do not store. Needs the key, so fetch it server side."""
         return self._binary(f"/v1/exercises/{id}/gif", "image/gif")
 
+    def image(self, id: str, *, size: int = 360) -> T.BinaryResponse:
+        """Fetch a WebP still. Only 360 px is available during the trial."""
+        if size not in (360, 720, 1080):
+            raise ValueError("size must be 360, 720 or 1080")
+        return self._binary(f"/v1/exercises/{id}/image", "image/webp", size=size)
+
     def random(self, *, lang: Optional[str] = None) -> T.Exercise:
         return self._json("/v1/random", lang)
 

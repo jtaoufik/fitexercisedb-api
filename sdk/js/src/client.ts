@@ -197,6 +197,11 @@ export class FitExerciseDB {
     return this.binary(`/v1/exercises/${encodeURIComponent(id)}/gif`, {}, "image/gif", o);
   }
 
+  /** WebP still. The trial supports only size 360. */
+  image(id: string, size: 360 | 720 | 1080 = 360, o?: RequestOptions) {
+    return this.binary(`/v1/exercises/${encodeURIComponent(id)}/image`, { size }, "image/webp", o);
+  }
+
   /** GET /v1/random */
   random(params: { lang?: T.Lang } = {}, o?: RequestOptions) {
     return this.json<T.Exercise & T.LicenseEnvelope>("/v1/random", params, o);

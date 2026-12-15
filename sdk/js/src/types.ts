@@ -45,6 +45,13 @@ export interface Exercise {
   averageCaloriesPerHour?: number | null;
   secondaryMuscles?: string[] | null;
   instructions?: string[] | null;
+  gifUrls?: Record<string, string>;
+  imageUrls?: Record<string, string>;
+  overview?: string;
+  tips?: string[];
+  commonMistakes?: string[];
+  keywords?: string[];
+  variations?: { name: string; how: string }[];
   insights?: Insights;
   language?: Lang;
 }

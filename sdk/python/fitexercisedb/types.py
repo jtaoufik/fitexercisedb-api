@@ -23,6 +23,13 @@ class Exercise(TypedDict, total=False):
     averageCaloriesPerHour: Optional[float]
     secondaryMuscles: Optional[List[str]]
     instructions: Optional[List[str]]
+    gifUrls: Dict[str, str]
+    imageUrls: Dict[str, str]
+    overview: str
+    tips: List[str]
+    commonMistakes: List[str]
+    keywords: List[str]
+    variations: List[Dict[str, str]]
     insights: Dict[str, Any]
     language: str
 

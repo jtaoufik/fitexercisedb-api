@@ -3,7 +3,7 @@
 Python client for the [FitExerciseDB](https://fitexercisedb.com) exercise data API. Synchronous, built on `httpx`, typed (TypedDict responses, `py.typed`), typed errors, retry on burst rate limits.
 
 ```bash
-pip install fitexercisedb
+python -m pip install "git+https://github.com/jtaoufik/fitexercisedb-api.git#subdirectory=sdk/python"
 ```
 
 Python 3.9 or newer. You need an API key (7-day Starter trial, card required): https://fitexercisedb.com/en/pricing. To look at the data first, use the keyless demo: https://fitexercisedb.com/en/docs#try-it. Use it on a server only, never in a browser or a mobile app.

@@ -74,11 +74,11 @@ for e in r.json()["data"]:
     print(e["id"], e["name"])
 ```
 
-MCP, for Claude Desktop, Cursor and other MCP clients (add to the client's MCP config; see [MCP](#mcp)):
+For Claude Desktop and Cursor, [build the MCP server](#mcp) first. Use the absolute path to the built file in your private client config.
 
 ```json
 { "mcpServers": { "fitexercisedb": {
-  "command": "npx", "args": ["-y", "fitexercisedb-mcp"],
+  "command": "node", "args": ["/absolute/path/to/fitexercisedb-api/mcp/dist/index.js"],
   "env": { "FITEXERCISEDB_API_KEY": "fed_live_..." } } } }
 ```
 
@@ -177,7 +177,11 @@ curl -H "Authorization: Bearer $FITEXERCISEDB_API_KEY" \
 
 USD. There is no free plan: every new account starts with a 7-day Starter trial (card required, cancel any time). The daily limit resets at 00:00 UTC; the burst limit is per second.
 
-| Plan | Price | Requests per day | Burst | Adds |
+The trial allows 100 results a day, 20 per page and 50 media downloads a day at 360 px. A list of 20 consumes 20 results. Minute limits are 30 in trial, 60 on Starter, 300 on Pro and 1,200 on Scale. See the [API overview](https://fitexercisedb.com/en/exercise-api).
+
+Exercise overviews cover all 12 locales. Names and steps can fall back to English for fr, es, pt, ja and zh.
+
+| Plan | Price | Results per day | Burst | Adds |
 |---|---|---|---|---|
 | Starter | $9/month | 500 | 10 | All core endpoints, 12 languages |
 | Pro | $29/month | 2,000 | 50 | Workout generator, progressions, joint tags |
@@ -195,8 +199,8 @@ Typed clients with the same methods for every `/v1` endpoint, a `lang` option, t
 
 | Package | Folder | Install |
 |---|---|---|
-| JavaScript and TypeScript (ESM, no dependencies, `fetch`) | [sdk/js](./sdk/js) | copy [sdk/js](./sdk/js) (npm package coming soon) |
-| Python 3.9+ (`httpx`, typed) | [sdk/python](./sdk/python) | `pip install ./sdk/python` (PyPI package coming soon) |
+| JavaScript and TypeScript (ESM, no dependencies, `fetch`) | [sdk/js](./sdk/js) | [build and install locally](./sdk/js/README.md) |
+| Python 3.9+ (`httpx`, typed) | [sdk/python](./sdk/python) | `pip install ./sdk/python` |
 
 ```ts
 import { FitExerciseDB } from "fitexercisedb";
@@ -211,7 +215,7 @@ api = FitExerciseDB(os.environ["FITEXERCISEDB_API_KEY"])
 data = api.search_exercises("squat", lang="fr")["data"]
 ```
 
-The install commands work once the packages are published; until then use the folders above. Both clients are for servers. Never put your key in browser or app code.
+Both clients are for servers. Never put your key in browser or app code.
 
 ## Starters
 
@@ -224,14 +228,13 @@ Small apps you can copy. Both list exercises with filters, show a detail screen 
 
 ## MCP
 
-[mcp/](./mcp) is a Model Context Protocol server (stdio) for Claude Desktop, Cursor and other MCP clients. Tools: `search_exercises`, `get_exercise`, `list_exercises`, `list_taxonomy`, `calories`, plus `generate_workout` and `progressions` (Pro and Scale). It needs your `FITEXERCISEDB_API_KEY`; each tool call is one API request. A `403 plan-required` comes back as a plain message naming the Pro plan and the upgrade link.
+[mcp/](./mcp) is a Model Context Protocol server (stdio) for Claude Desktop, Cursor and other MCP clients. Tools: `search_exercises`, `get_exercise`, `list_exercises`, `list_taxonomy`, `calories`, plus `generate_workout` and `progressions` (Pro and Scale). It needs your `FITEXERCISEDB_API_KEY`; list and search tools consume one result per item returned. A `403 plan-required` comes back as a plain message naming the Pro plan and the upgrade link.
 
-Claude Code: `claude mcp add fitexercisedb -e FITEXERCISEDB_API_KEY=fed_live_... -- npx -y fitexercisedb-mcp`. Claude Desktop and Cursor: use the JSON from the [quick start](#quick-start) in their MCP settings.
-
-The `npx` form works once the package is published. Until then build it from [mcp/](./mcp) (setup in [mcp/README.md](./mcp/README.md)).
+Build from source with `cd mcp && npm ci && npm run build` in the cloned repository. See [local MCP setup](./mcp/README.md) for the stdio configuration.
 
 ## GIFs
 
+- `GET /v1/exercises/{id}/image?size=360` returns a WebP still. Use `api.image("0549", 360)` in JS or `api.image("0549", size=360)` in Python. Paid plans can request 720 and 1080 where available.
 - `GET /v1/exercises/{id}/gif` returns the animated GIF. On Starter and Pro it has a small fitexercisedb.com mark in the corners; Scale gets the clean file. Each call counts against your daily limit. You may cache it for up to 24 hours, not store it.
 - To own the files and host them yourself, buy them on the [marketplace](https://fitexercisedb.com/en/marketplace): single GIFs ($0.99 each), packs, a 500-GIF Starter Pack, and the full library in 360 px or Full HD. It is a one-time purchase per app or website. Current prices are on the [marketplace](https://fitexercisedb.com/en/marketplace) page.
 

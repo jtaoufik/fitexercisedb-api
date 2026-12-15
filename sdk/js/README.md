@@ -3,7 +3,9 @@
 Typed client for the [FitExerciseDB](https://fitexercisedb.com) exercise data API. ESM, written in TypeScript, zero runtime dependencies, built on `fetch` (Node 18+, Bun, Deno, edge runtimes).
 
 ```bash
-npm install fitexercisedb
+git clone https://github.com/jtaoufik/fitexercisedb-api.git
+(cd fitexercisedb-api/sdk/js && npm ci && npm run build)
+npm install ./fitexercisedb-api/sdk/js
 ```
 
 You need an API key (7-day Starter trial, card required): https://fitexercisedb.com/en/pricing. To look at the data first, use the keyless demo: https://fitexercisedb.com/en/docs#try-it. Use the client on a server. Never put the key in browser code.
